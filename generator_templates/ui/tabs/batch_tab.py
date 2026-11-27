@@ -1,5 +1,5 @@
-
 import csv
+from generator_templates.core.global_variables import GLOBAL_DOC_TYPE
 from generator_templates.ui.tabs.base import BaseTab
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
@@ -89,6 +89,8 @@ class BatchTab(BaseTab):
                 return
 
         all_vars = set()
+        # свободные (глобальные) переменные ищутся в любом досье
+        all_vars.update(self.state.global_variables.keys())
         banks_for_vars = [forced_bank] if forced_bank else self.state.bank_library.templates
         for bank in banks_for_vars:
             all_vars.update(bank.variables.keys())
@@ -120,21 +122,33 @@ class BatchTab(BaseTab):
             if detected_bank:
                 bank_stats[detected_bank.bank_name] = bank_stats.get(detected_bank.bank_name, 0) + 1
 
-                # Берем первый найденный вариант для каждой переменной
+            # Берем первый найденный вариант для каждой переменной
+            # (банк → документы → глобальные; кто первый нашёлся, тот и записывается)
+            if detected_bank:
                 for var, pats in detected_bank.variables.items():
                     for i in range(len(pats)):
                         entry = found.get((var, None, i))
                         if entry:
                             row[var] = entry[1].get('value', '')
                             break
-                for dt in (detected_types or []):
-                    for var, pats in dt.variables.items():
-                        if row.get(var): continue
-                        for i in range(len(pats)):
-                            entry = found.get((var, dt.name, i))
-                            if entry:
-                                row[var] = entry[1].get('value', '')
-                                break
+            for dt in (detected_types or []):
+                for var, pats in dt.variables.items():
+                    if row.get(var):
+                        continue
+                    for i in range(len(pats)):
+                        entry = found.get((var, dt.name, i))
+                        if entry:
+                            row[var] = entry[1].get('value', '')
+                            break
+            # свободные (глобальные) переменные
+            for var, pats in self.state.global_variables.items():
+                if row.get(var):
+                    continue
+                for i in range(len(pats)):
+                    entry = found.get((var, GLOBAL_DOC_TYPE, i))
+                    if entry:
+                        row[var] = entry[1].get('value', '')
+                        break
 
             rows.append(row)
             self.state.clear_page_cache_for(first)

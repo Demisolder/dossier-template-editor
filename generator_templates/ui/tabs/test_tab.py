@@ -5,6 +5,7 @@
 import os
 import tkinter as tk
 from tkinter import ttk, messagebox
+from generator_templates.core.global_variables import GLOBAL_DOC_TYPE
 from generator_templates.core.search_pattern import RegionSpec
 from generator_templates.ui.region_canvas import RegionCanvas
 from generator_templates.ui.tabs.base import BaseTab
@@ -45,7 +46,15 @@ class TestTab(BaseTab):
         pat_row = ttk.Frame(self)
         pat_row.pack(fill='x', padx=8, pady=4)
 
-        ttk.Label(pat_row, text="Документ:").pack(side='left')
+        # ← НОВОЕ: ручной выбор банка (как в батче), чтобы тест не ломался,
+        #   когда банк по маркерам не определяется
+        ttk.Label(pat_row, text="Банк:").pack(side='left')
+        self.tb_bank_var = tk.StringVar(value='(авто)')
+        self.tb_bank_combo = ttk.Combobox(pat_row, textvariable=self.tb_bank_var,
+                                          state='readonly', width=18)
+        self.tb_bank_combo.pack(side='left', padx=2)
+
+        ttk.Label(pat_row, text="Документ:").pack(side='left', padx=(10, 0))
         self.tb_doc_var = tk.StringVar()
         self.tb_doc_combo = ttk.Combobox(pat_row, textvariable=self.tb_doc_var,
                                          state='readonly', width=25)
@@ -279,16 +288,48 @@ class TestTab(BaseTab):
         if p is None:
             return
         doc_start = self._get_doc_start_page(p.doc_type_name)
+        if p.doc_type_name and doc_start == 1 and not self._anchor_found_on_page(p.doc_type_name, 1):
+            if not messagebox.askyesno(
+                    "Маркер документа не найден",
+                    f"Фраза «{self._anchor_phrase(p.doc_type_name)}» не найдена "
+                    f"в текущем досье. Регион будет сохранён как страница 1 "
+                    f"от начала документа.\n\n"
+                    f"Если якорь будет найден на другой странице при прогоне, "
+                    f"регион уедет. Продолжить?"):
+                return
         r_copy = dict(r)
         r_copy['page'] = max(1, r_copy['page'] - doc_start + 1)
         p.regions.append(RegionSpec.from_dict(r_copy))
         p.scope = 'region'
         self._update_region_info()
 
+    def _anchor_phrase(self, doc_type_name):
+        dt = self.state.doc_library.get_by_name(doc_type_name)
+        if not dt or not dt.anchor_variable:
+            return ""
+        pats = dt.variables.get(dt.anchor_variable, [])
+        return pats[0].start_phrase if pats else ""
+
+    def _anchor_found_on_page(self, doc_type_name, page_num):
+        needle = self._anchor_phrase(doc_type_name).lower()
+        if not needle or not self._img_path:
+            return False
+        page = self.state.get_page(self._img_path, page_num)
+        return bool(page and needle in page.text.lower())
+
     def _region_changed(self, idx, r):
         p = self._current_region_pattern()
         if p and 0 <= idx < len(p.regions):
             doc_start = self._get_doc_start_page(p.doc_type_name)
+            if p.doc_type_name and doc_start == 1 and not self._anchor_found_on_page(p.doc_type_name, 1):
+                if not messagebox.askyesno(
+                        "Маркер документа не найден",
+                        f"Фраза «{self._anchor_phrase(p.doc_type_name)}» не найдена "
+                        f"в текущем досье. Регион будет сохранён как страница 1 "
+                        f"от начала документа.\n\n"
+                        f"Если якорь будет найден на другой странице при прогоне, "
+                        f"регион уедет. Продолжить?"):
+                    return
             r_copy = dict(r)
             r_copy['page'] = max(1, r_copy['page'] - doc_start + 1)
             p.regions[idx] = RegionSpec.from_dict(r_copy)
@@ -404,8 +445,19 @@ class TestTab(BaseTab):
         self.summary_lbl.config(text="Сканирование…")
         self.update_idletasks()
 
+        # ← ручной выбор банка: как в батче, чтобы тест работал,
+        #   даже когда маркеры банка не находятся
+        forced_bank = None
+        bank_sel = self.tb_bank_var.get()
+        if bank_sel and bank_sel != '(авто)':
+            forced_bank = self.state.bank_library.get_by_name(bank_sel)
+            if forced_bank is None:
+                messagebox.showerror("Банк не найден",
+                                     f"Шаблон «{bank_sel}» не загружен")
+                return
+
         found, detected_bank, detected_types, scanned, total = \
-            self.state.parse_dossier(first)
+            self.state.parse_dossier(first, forced_bank=forced_bank)
         self._fill_results_table(
             detected_bank,
             detected_types or self.state.get_doc_types_for_bank(),
@@ -420,8 +472,13 @@ class TestTab(BaseTab):
         self.summary_lbl.config(text="Готово: " + ", ".join(parts))
         self._update_region_info()
 
-    # ← НОВЫЙ МЕТОД: заполнение таблицы результатов
+    #  заполнение таблицы результатов
     def _fill_results_table(self, bank, doc_types, found):
+        # свободные (глобальные) переменные — всегда
+        for var, pats in self.state.global_variables.items():
+            for i in range(len(pats)):
+                self._insert_result_row(
+                    "🌐 Глобальные", var, i, (var, GLOBAL_DOC_TYPE, i), found)
         if bank is None:
             bank = self.state.current_bank
             doc_types = doc_types or self.state.get_doc_types_for_bank()
@@ -455,7 +512,12 @@ class TestTab(BaseTab):
         if len(vals) < 3:
             return
         group, var, idx = vals[0], vals[1], int(vals[2]) - 1
-        dt_name = group.replace("📄 ", "") if group.startswith("📄") else None
+        if group.startswith("📄"):
+            dt_name = group.replace("📄 ", "")
+        elif group.startswith("🌐"):
+            dt_name = GLOBAL_DOC_TYPE
+        else:
+            dt_name = None
         loc = self._test_locations.get((var, dt_name, idx))
         if not loc:
             self.canvas.clear_highlight()
@@ -479,10 +541,18 @@ class TestTab(BaseTab):
             self.state.bank_library.save(self.state.current_bank)
         for dt in self.state.get_doc_types_for_bank():
             self.state.doc_library.save(dt)
-        messagebox.showinfo("Сохранено", "Шаблон банка и все документы записаны")
+        self.state.save_globals()
+        messagebox.showinfo("Сохранено", "Шаблон банка, документы и глобальные переменные записаны")
 
     def _refresh_pattern_selector(self):
-        names = ['(весь банк)'] + [
+        # список банков для ручного выбора
+        bank_names = ['(авто)'] + [b.bank_name
+                                   for b in self.state.bank_library.templates]
+        self.tb_bank_combo['values'] = bank_names
+        if self.tb_bank_var.get() not in bank_names:
+            self.tb_bank_var.set('(авто)')
+
+        names = ['(весь банк)', '(глобальные)'] + [
             dt.name for dt in self.state.get_doc_types_for_bank()]
         self.tb_doc_combo['values'] = names
         if self.tb_doc_var.get() not in names:
@@ -491,7 +561,9 @@ class TestTab(BaseTab):
 
     def _tb_on_doc_change(self):
         dt_name = self.tb_doc_var.get()
-        if dt_name == '(весь банк)' or not dt_name:
+        if dt_name == '(глобальные)':
+            vars_dict = self.state.global_variables
+        elif dt_name == '(весь банк)' or not dt_name:
             vars_dict = self.state.current_bank.variables
         else:
             dt = self.state.doc_library.get_by_name(dt_name)
@@ -517,7 +589,10 @@ class TestTab(BaseTab):
             self._update_ghost_regions()
             return
 
-        if dt_name == '(весь банк)' or not dt_name:
+        if dt_name == '(глобальные)':
+            pats = self.state.global_variables.get(var, [])
+            owner_dt = GLOBAL_DOC_TYPE
+        elif dt_name == '(весь банк)' or not dt_name:
             pats = self.state.current_bank.variables.get(var, [])
             owner_dt = None
         else:
@@ -543,14 +618,20 @@ class TestTab(BaseTab):
         except ValueError:
             idx = 0
         dt_name = self.tb_doc_var.get()
-        owner_dt = None if dt_name == '(весь банк)' else dt_name
+        if dt_name == '(глобальные)':
+            owner_dt = GLOBAL_DOC_TYPE
+        elif dt_name == '(весь банк)':
+            owner_dt = None
+        else:
+            owner_dt = dt_name
         self.state.current_pattern_owner = (self.tb_var_var.get(), owner_dt, idx)
         self._sync_canvas()
         self._update_ghost_regions()
 
     def _update_ghost_regions(self):
         dt_name = self.tb_doc_var.get()
-        if not dt_name or dt_name == '(весь банк)':
+        if (not dt_name or dt_name == '(весь банк)'
+                or dt_name == '(глобальные)'):
             self.canvas.set_ghost_regions([], self._img_page)
             return
         dt = self.state.doc_library.get_by_name(dt_name)
@@ -667,3 +748,12 @@ class TestTab(BaseTab):
             ]
             txt = "\n".join(l.text for l in lines) or "(пусто)"
             w.insert('end', f"[#{i + 1}] отн.стр.{rel} → абс.стр.{abs_p}:\n{txt}\n\n")
+
+            for i, r in enumerate(p.regions):
+                rel = int(getattr(r, 'page', 1))
+                abs_p = doc_start + rel - 1
+                marker = ""
+                if doc_start == 1 and p.doc_type_name:
+                    if not self._anchor_found_on_page(p.doc_type_name, 1):
+                        marker = " ⚠ маркер не найден на стр.1"
+                w.insert('end', f"[#{i + 1}] отн.стр.{rel} → абс.стр.{abs_p}{marker}\n")

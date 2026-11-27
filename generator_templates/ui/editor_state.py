@@ -4,6 +4,7 @@
 from generator_templates.core.bank_template import BankTemplate, TemplateLibrary
 from generator_templates.core.document_type import DocumentTypeTemplate, DocumentTypeLibrary
 from generator_templates.core.dossier import Dossier
+from generator_templates.core.global_variables import GlobalVariableLibrary, GLOBAL_DOC_TYPE
 from generator_templates.ocr.ocr_unified import UnifiedOCR
 from generator_templates.ocr.pdf_document import PDFDocument
 from typing import TYPE_CHECKING
@@ -21,6 +22,7 @@ class EditorState:
     def __init__(self):
         self.bank_library = TemplateLibrary(BANK_DIR)
         self.doc_library = DocumentTypeLibrary(DOC_DIR)
+        self.global_library = GlobalVariableLibrary()
 
         self.current_bank: BankTemplate = BankTemplate()
         self.current_doc: DocumentTypeTemplate | None = None
@@ -45,10 +47,19 @@ class EditorState:
         )
 
         self.current_pattern_owner: tuple[str, str | None, int] | None = None
-        # (var_name, doc_type_name|None, pattern_idx)
+        # (var_name, doc_type_name|None|GLOBAL_DOC_TYPE, pattern_idx)
         # doc_type_name=None → банковская переменная
+        # doc_type_name=GLOBAL_DOC_TYPE → свободная (глобальная) переменная
 
     # ---------- helpers ----------
+    @property
+    def global_variables(self) -> dict:
+        """Свободные переменные: {var_name: [SearchPattern, ...]}."""
+        return self.global_library.variables
+
+    def save_globals(self):
+        self.global_library.save()
+
     def get_doc_types_for_bank(self) -> list[DocumentTypeTemplate]:
         """Возвращает объекты DocumentTypeTemplate для текущего банка."""
         result = []
@@ -59,8 +70,12 @@ class EditorState:
         return result
 
     def get_all_variables(self) -> list[tuple]:
-        """Список (var_name, doc_type_name|None, pattern_idx) для всех переменных."""
+        """Список (var_name, doc_type_name|None|GLOBAL_DOC_TYPE, pattern_idx) для всех переменных."""
         items = []
+        # свободные (глобальные)
+        for var in self.global_library.variables:
+            for i in range(len(self.global_library.variables[var])):
+                items.append((var, GLOBAL_DOC_TYPE, i))
         # банковские
         for var in self.current_bank.variables:
             for i in range(len(self.current_bank.variables[var])):
@@ -75,7 +90,9 @@ class EditorState:
     def resolve_pattern(self, var: str, doc_type_name: str | None,
                         idx: int):
         """Возвращает SearchPattern по тройке (var, doc_type_name, idx)."""
-        if doc_type_name:
+        if doc_type_name == GLOBAL_DOC_TYPE:
+            pats = self.global_library.variables.get(var, [])
+        elif doc_type_name:
             dt = self.doc_library.get_by_name(doc_type_name)
             if not dt:
                 return None
@@ -143,7 +160,6 @@ class EditorState:
 
     def parse_dossier(self, path: str, forced_bank=None):
 
-
         pages = []
         found = {}
         detected_bank = forced_bank
@@ -151,6 +167,12 @@ class EditorState:
         doc_start_pages = {}
         needed = {}
         scanned = 0
+
+        # 0. Свободные (глобальные) переменные ищем всегда,
+        #    даже если банк по маркерам не определится.
+        for var, pats in self.global_library.variables.items():
+            for i, p in enumerate(pats):
+                needed[(var, GLOBAL_DOC_TYPE, i)] = p
 
         try:
             total = self.get_page_count(path)
@@ -175,6 +197,35 @@ class EditorState:
             pages.append(page)
             scanned = page_num
 
+            # 0. Поиск глобальных переменных — НЕ зависит от банка
+            if any(k[1] == GLOBAL_DOC_TYPE and k not in found for k in needed):
+                doc = PDFDocument.from_ocr_pages(pages)
+                for key in self._sort_by_parent_depth(needed):
+                    if key[1] != GLOBAL_DOC_TYPE or key in found:
+                        continue
+                    p = needed[key]
+                    parent_raw = None
+                    parent_location = None
+                    if getattr(p, 'parent_variable', None):
+                        parent_key = (p.parent_variable, GLOBAL_DOC_TYPE, 0)
+                        if parent_key not in found:
+                            continue
+                        _, parent_result = found[parent_key]
+                        parent_raw = parent_result.get('raw')
+                        if not parent_raw:
+                            continue
+                        parent_location = {
+                            'page': parent_result.get('page'),
+                            'bbox': parent_result.get('bbox'),
+                        }
+                    r = doc.search_with_location(
+                        p, detected_types, doc_start_pages,
+                        parent_raw=parent_raw,
+                        parent_location=parent_location,
+                    )
+                    if r:
+                        found[key] = (page_num, r)
+
             # 1. Определение банка
             if detected_bank is None:
                 text = "\n".join(p.text for p in pages)
@@ -198,14 +249,34 @@ class EditorState:
                             if (var, dt.name, i) not in needed:
                                 needed[(var, dt.name, i)] = p
 
-            # 3. Поиск переменных
+            # 3. Поиск переменных (глобальные уже искали выше — пропускаем)
             if needed and len(found) < len(needed):
                 doc = PDFDocument.from_ocr_pages(pages)
-                for key in list(needed):
+                for key in self._sort_by_parent_depth(needed):
                     if key in found:
                         continue
-                    # Передаем doc_start_pages для правильного смещения!
-                    r = doc.search_with_location(needed[key], detected_types, doc_start_pages)
+                    if key[1] == GLOBAL_DOC_TYPE:
+                        continue
+                    p = needed[key]
+                    parent_raw = None
+                    parent_location = None
+                    if getattr(p, 'parent_variable', None):
+                        parent_key = (p.parent_variable, key[1], 0)
+                        if parent_key not in found:
+                            continue  # родитель ещё не найден — пропускаем
+                        _, parent_result = found[parent_key]
+                        parent_raw = parent_result.get('raw')
+                        if not parent_raw:
+                            continue  # родитель нашёлся, но raw пуст — нечего искать
+                        parent_location = {
+                            'page': parent_result.get('page'),
+                            'bbox': parent_result.get('bbox'),
+                        }
+                    r = doc.search_with_location(
+                        p, detected_types, doc_start_pages,
+                        parent_raw=parent_raw,
+                        parent_location=parent_location,
+                    )
                     if r:
                         found[key] = (page_num, r)
 
@@ -220,4 +291,23 @@ class EditorState:
 
         self.last_doc_start_pages = dict(doc_start_pages)
         return found, detected_bank, detected_types, scanned, total
+
+    def _sort_by_parent_depth(self, needed):
+        """Ключи needed, отсортированные: сначала без parent, потом дети, потом внуки."""
+        def depth(key, seen=None):
+            if seen is None:
+                seen = set()
+            if key in seen:  # защита от циклов
+                return 999
+            seen.add(key)
+            p = needed[key]
+            parent_name = getattr(p, 'parent_variable', None)
+            if not parent_name:
+                return 0
+            # ищем родителя в needed — тот же doc_type, вариант 0
+            parent_key = (parent_name, key[1], 0)
+            if parent_key not in needed:
+                return 0  # родителя нет — считаем корневым
+            return 1 + depth(parent_key, seen)
+        return sorted(needed.keys(), key=depth)
 

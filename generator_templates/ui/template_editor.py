@@ -2,7 +2,7 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 
-from editor_state import EditorState
+from generator_templates.ui.editor_state import EditorState
 from generator_templates.ui.tabs.bank_tab import BankTab
 from generator_templates.ui.tabs.documents_tab  import DocumentsTab
 from generator_templates.ui.tabs.batch_tab import BatchTab
@@ -79,8 +79,9 @@ class TemplateEditor:
         self.state.bank_library.save(self.state.current_bank)
         for dt in self.state.get_doc_types_for_bank():
             self.state.doc_library.save(dt)
+        self.state.save_globals()
         messagebox.showinfo("Сохранено",
-                            "Шаблон банка и все типы документов сохранены")
+                            "Шаблон банка, все типы документов и глобальные переменные сохранены")
 
 
 def main():

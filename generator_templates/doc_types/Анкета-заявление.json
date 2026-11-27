@@ -5,7 +5,8 @@
   "variable_order": [
     "анкета-заявление",
     "Мобильный телефон",
-    "почта"
+    "почта",
+    "контактная информация"
   ],
   "variables": {
     "анкета-заявление": [
@@ -60,19 +61,19 @@
         "line_mode": "До конца абзаца",
         "regions": [
           {
-            "page": 1,
-            "x0": 0.4918032786885246,
-            "y0": 0.6490066225165563,
-            "x1": 0.6252927400468384,
-            "y1": 0.6763245033112583,
+            "page": 5,
+            "x0": 0.48589846897663175,
+            "y0": 0.6470923603192702,
+            "x1": 0.6277195809830781,
+            "y1": 0.6733181299885975,
             "weight": 100,
             "strict": false,
             "label": ""
           }
         ],
         "use_region_only": true,
-        "scope": "document_region",
-        "doc_type_name": "Анкета-заявление",
+        "scope": "region",
+        "doc_type_name": "анкета-заявление",
         "use_phrases_in_region": true
       }
     ],
@@ -107,6 +108,40 @@
         "use_region_only": true,
         "scope": "document_region",
         "doc_type_name": "Анкета-заявление",
+        "use_phrases_in_region": true
+      }
+    ],
+    "контактная информация": [
+      {
+        "start_phrase": "4. Контактная информация",
+        "end_phrase": "Адрес постоянной регистрации",
+        "include_start": true,
+        "include_end": true,
+        "exclude_start": false,
+        "exclude_end": false,
+        "text_type": "Всё",
+        "exclude_start_patterns": [],
+        "exclude_end_patterns": [],
+        "ignore_case": true,
+        "use_exclude_start": false,
+        "use_exclude_end": false,
+        "parent_variable": null,
+        "line_mode": "До конца абзаца",
+        "regions": [
+          {
+            "page": 5,
+            "x0": 0.055600322320709106,
+            "y0": 0.6379703534777651,
+            "x1": 0.9226430298146656,
+            "y1": 0.7542759407069556,
+            "weight": 100,
+            "strict": false,
+            "label": ""
+          }
+        ],
+        "use_region_only": true,
+        "scope": "region",
+        "doc_type_name": "",
         "use_phrases_in_region": true
       }
     ]

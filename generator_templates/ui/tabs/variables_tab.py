@@ -1,9 +1,10 @@
 # ui/tabs/variables_tab.py
 
-"""Вкладка «3. Переменные»: список переменных банка и документов,
+"""Вкладка «3. Переменные»: список переменных банка, документов и свободных (глобальных),
 редактор SearchPattern (START/END, режим, тип, области, галочка фраз в регионе)."""
 import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog
+from generator_templates.core.global_variables import GLOBAL_DOC_TYPE
 from generator_templates.core.search_pattern import SearchPattern
 from generator_templates.ui.tabs.base import BaseTab
 
@@ -21,6 +22,8 @@ class VariablesTab(BaseTab):
                    command=lambda: self.add_variable(None)).pack(side='left', padx=4)
         ttk.Button(top, text="➕ Переменная документа",
                    command=self.add_variable_for_doc).pack(side='left', padx=4)
+        ttk.Button(top, text="➕ Глобальная",
+                   command=self.add_global_variable).pack(side='left', padx=4)
         ttk.Button(top, text="➕ Вариант",
                    command=self.add_pattern).pack(side='left', padx=4)
         ttk.Button(top, text="🗑 Удалить",
@@ -51,6 +54,7 @@ class VariablesTab(BaseTab):
         self.scope_combo = ttk.Combobox(scope_row, textvariable=self.scope_var,
                                         state='readonly', width=40,
                                         values=[
+                                            "global — в любом досье (вне банка)",
                                             "whole — во всём тексте досье",
                                             "document — только внутри документа",
                                             "region — только в областях",
@@ -74,18 +78,19 @@ class VariablesTab(BaseTab):
         f1 = ttk.Frame(parent)
         f1.pack(fill='x', padx=6, pady=2)
         ttk.Label(f1, text="START:", width=10).pack(side='left')
-        self.start_entry = ttk.Entry(f1, state='readonly')
+        # ← редактируемое поле: можно вводить/удалять/копировать/вставлять
+        self.start_entry = ttk.Entry(f1)
         self.start_entry.pack(side='left', fill='x', expand=True, padx=2)
-        ttk.Button(f1, text="📌 Из выделения",
-                   command=self.mark_start).pack(side='left')
+        self.start_entry.bind('<KeyRelease>',
+                              lambda e: self._on_phrase_edit('start'))
 
         f2 = ttk.Frame(parent)
         f2.pack(fill='x', padx=6, pady=2)
         ttk.Label(f2, text="END:", width=10).pack(side='left')
-        self.end_entry = ttk.Entry(f2, state='readonly')
+        self.end_entry = ttk.Entry(f2)
         self.end_entry.pack(side='left', fill='x', expand=True, padx=2)
-        ttk.Button(f2, text="📌 Из выделения",
-                   command=self.mark_end).pack(side='left')
+        self.end_entry.bind('<KeyRelease>',
+                            lambda e: self._on_phrase_edit('end'))
 
         f3 = ttk.Frame(parent)
         f3.pack(fill='x', padx=6, pady=2)
@@ -96,6 +101,16 @@ class VariablesTab(BaseTab):
                              "До конца абзаца", "Следующая строка",
                              "Вся текущая строка"]).pack(side='left', padx=2)
         ttk.Label(f3, text="Тип:").pack(side='left', padx=(12, 2))
+
+        f4 = ttk.Frame(parent)
+        f4.pack(fill='x', padx=6, pady=2)
+        ttk.Label(f4, text="Внутри:", width=10).pack(side='left')
+        self.parent_var = tk.StringVar()
+        self.parent_combo = ttk.Combobox(f4, textvariable=self.parent_var,
+                                         state='readonly', width=30)
+        self.parent_combo.pack(side='left', padx=2)
+        self.parent_combo.bind('<<ComboboxSelected>>', lambda e: self.on_field_change())
+
         self.type_var = tk.StringVar()
         ttk.Combobox(f3, textvariable=self.type_var, state='readonly',
                      values=["Всё", "Только цифры и знаки", "Только буквы и знаки",
@@ -138,6 +153,19 @@ class VariablesTab(BaseTab):
 
     def rebuild_tree(self):
         self.tree.delete(*self.tree.get_children())
+        # свободные (глобальные) переменные
+        glob_node = self.tree.insert('', 'end',
+                                     text="🌐 Глобальные (вне банка)",
+                                     open=True)
+        if not self.state.global_variables:
+            self.tree.insert(glob_node, 'end', text="(нет переменных)")
+        for var, pats in self.state.global_variables.items():
+            var_node = self.tree.insert(glob_node, 'end', text=f"▸ {var}", open=True)
+            for i, p in enumerate(pats):
+                self.tree.insert(var_node, 'end',
+                                 text=f"вариант {i + 1} [{p.scope}]",
+                                 iid=f"global|{var}|{i}")
+        # банк
         bank_node = self.tree.insert('', 'end',
                                      text=f"🏦 {self.state.current_bank.bank_name or '(без имени)'}",
                                      open=True)
@@ -171,7 +199,8 @@ class VariablesTab(BaseTab):
         parts = iid.split('|')
         if len(parts) == 3:
             owner, var, idx = parts
-            self.state.current_pattern_owner = (var, None, int(idx))
+            dt_name = GLOBAL_DOC_TYPE if owner == 'global' else None
+            self.state.current_pattern_owner = (var, dt_name, int(idx))
             self.state.current_var = var
             self.state.current_idx = int(idx)
         elif len(parts) == 4:
@@ -193,7 +222,10 @@ class VariablesTab(BaseTab):
             if not p:
                 return
             scope = p.scope
-            if scope == 'whole':
+            if scope == 'global':
+                self.scope_var.set("global — в любом досье (вне банка)")
+                self.doc_region_var.set(False)
+            elif scope == 'whole':
                 self.scope_var.set("whole — во всём тексте досье")
                 self.doc_region_var.set(False)
             elif scope == 'document':
@@ -206,20 +238,30 @@ class VariablesTab(BaseTab):
                 self.scope_var.set("region — только в областях")
                 self.doc_region_var.set(False)
 
-            names = [dt.name for dt in self.state.get_doc_types_for_bank()]
+            names = [""]
+            owner = self.state.current_pattern_owner
+            if owner:
+                var, dt_name, idx = owner
+                if dt_name == GLOBAL_DOC_TYPE:
+                    names += [v for v in self.state.global_variables if v != var]
+                elif dt_name:
+                    dt = self.state.doc_library.get_by_name(dt_name)
+                    if dt:
+                        names += [v for v in dt.variables if v != var]
+                else:
+                    names += [v for v in self.state.current_bank.variables if v != var]
+            self.parent_combo['values'] = names
+            self.parent_var.set(getattr(p, 'parent_variable', None) or "")
+            # names = [dt.name for dt in self.state.get_doc_types_for_bank()]
             self.doc_type_combo['values'] = names
             self.doc_type_var.set(p.doc_type_name or (names[0] if names else ""))
             self._update_scope_visibility()
 
-            self.start_entry.config(state='normal')
             self.start_entry.delete(0, 'end')
             self.start_entry.insert(0, p.start_phrase)
-            self.start_entry.config(state='readonly')
 
-            self.end_entry.config(state='normal')
             self.end_entry.delete(0, 'end')
             self.end_entry.insert(0, p.end_phrase)
-            self.end_entry.config(state='readonly')
 
             self.line_mode_var.set(p.line_mode)
             self.type_var.set(p.text_type)
@@ -260,6 +302,18 @@ class VariablesTab(BaseTab):
         self._update_scope_visibility()
         self.on_field_change()
 
+    def _on_phrase_edit(self, which: str):
+        """Запись START/END из редактируемых полей в паттерн."""
+        if self._loading:
+            return
+        p = self._current_pattern()
+        if not p:
+            return
+        if which == 'start':
+            p.start_phrase = self.start_entry.get()
+        else:
+            p.end_phrase = self.end_entry.get()
+
     def on_field_change(self):
         if self._loading:
             return
@@ -271,7 +325,10 @@ class VariablesTab(BaseTab):
             return
 
         val = self.scope_var.get()
-        if val.startswith('whole'):
+        if val.startswith('global'):
+            p.scope = 'global'
+            p.doc_type_name = ""
+        elif val.startswith('whole'):
             p.scope = 'whole'
         elif val.startswith('document'):
             p.scope = 'document_region' if self.doc_region_var.get() else 'document'
@@ -282,39 +339,28 @@ class VariablesTab(BaseTab):
         p.text_type = self.type_var.get()
         p.use_phrases_in_region = self.use_phrases_var.get()
 
-        iid = (f"doc|{dt_name}|{var}|{idx}" if dt_name
-               else f"bank|{var}|{idx}")
+        if dt_name == GLOBAL_DOC_TYPE:
+            iid = f"global|{var}|{idx}"
+        elif dt_name:
+            iid = f"doc|{dt_name}|{var}|{idx}"
+        else:
+            iid = f"bank|{var}|{idx}"
         if self.tree.exists(iid):
             self.tree.item(iid, text=f"вариант {idx + 1} [{p.scope}]")
 
+        parent = self.parent_var.get().strip() or None
+        p.parent_variable = parent
+
     def select_pattern(self, var: str, dt_name: str | None, idx: int):
-        iid = (f"doc|{dt_name}|{var}|{idx}" if dt_name
-               else f"bank|{var}|{idx}")
+        if dt_name == GLOBAL_DOC_TYPE:
+            iid = f"global|{var}|{idx}"
+        elif dt_name:
+            iid = f"doc|{dt_name}|{var}|{idx}"
+        else:
+            iid = f"bank|{var}|{idx}"
         if self.tree.exists(iid):
             self.tree.selection_set(iid)
             self.tree.see(iid)
-
-    def mark_start(self):
-        p = self._current_pattern()
-        if not p:
-            return
-        txt = simpledialog.askstring("START", "Фраза до значения:",
-                                     parent=self.winfo_toplevel())
-        if txt is not None:
-            p.start_phrase = txt
-            self._load_current_pattern()
-            self.save_current(quiet=True)
-
-    def mark_end(self):
-        p = self._current_pattern()
-        if not p:
-            return
-        txt = simpledialog.askstring("END", "Фраза после значения:",
-                                     parent=self.winfo_toplevel())
-        if txt is not None:
-            p.end_phrase = txt
-            self._load_current_pattern()
-            self.save_current(quiet=True)
 
     def clear_regions(self):
         p = self._current_pattern()
@@ -355,6 +401,26 @@ class VariablesTab(BaseTab):
                 text_type="Всё", line_mode="До конца строки", scope="whole")]
         self.rebuild_tree()
 
+    def add_global_variable(self):
+        """Свободная переменная — ищется в любом досье, вне банка и документов."""
+        name = simpledialog.askstring(
+            "Глобальная переменная",
+            "Имя переменной (ищется в любом досье, даже если банк не определился):",
+            parent=self.winfo_toplevel())
+        if not name:
+            return
+        name = name.strip()
+        if not name:
+            return
+        if name in self.state.global_variables:
+            messagebox.showerror("Ошибка", "Такая глобальная переменная уже есть")
+            return
+        self.state.global_variables[name] = [SearchPattern(
+            text_type="Всё", line_mode="До конца строки",
+            scope="global", doc_type_name="")]
+        self.state.save_globals()
+        self.rebuild_tree()
+
     def add_variable_for_doc(self):
         names = [dt.name for dt in self.state.get_doc_types_for_bank()]
         if not names:
@@ -375,7 +441,12 @@ class VariablesTab(BaseTab):
         if not self.state.current_pattern_owner:
             return
         var, dt_name, idx = self.state.current_pattern_owner
-        if dt_name:
+        if dt_name == GLOBAL_DOC_TYPE:
+            self.state.global_variables[var].append(SearchPattern(
+                text_type="Всё", line_mode="До конца строки",
+                scope="global", doc_type_name=""))
+            self.state.save_globals()
+        elif dt_name:
             dt = self.state.doc_library.get_by_name(dt_name)
             if not dt:
                 return
@@ -389,25 +460,51 @@ class VariablesTab(BaseTab):
         self.rebuild_tree()
 
     def remove_selected(self):
+        """Удаляет выбранный вариант; если вариант последний — удаляет переменную целиком."""
         if not self.state.current_pattern_owner:
             return
         var, dt_name, idx = self.state.current_pattern_owner
-        if dt_name:
+
+        if dt_name == GLOBAL_DOC_TYPE:
+            pats = self.state.global_variables.get(var, [])
+            if not pats:
+                return
+            if len(pats) <= 1:
+                if not messagebox.askyesno(
+                        "Удалить переменную",
+                        f"«{var}» — последний вариант. Удалить переменную целиком?"):
+                    return
+                del self.state.global_variables[var]
+            else:
+                del pats[idx]
+            self.state.save_globals()
+        elif dt_name:
             dt = self.state.doc_library.get_by_name(dt_name)
-            if not dt:
+            if not dt or var not in dt.variables:
                 return
             pats = dt.variables[var]
             if len(pats) <= 1:
-                messagebox.showwarning("Нельзя", "Последний вариант нельзя удалить")
-                return
-            del pats[idx]
+                if not messagebox.askyesno(
+                        "Удалить переменную",
+                        f"«{var}» — последний вариант. Удалить переменную целиком?"):
+                    return
+                del dt.variables[var]
+            else:
+                del pats[idx]
             self.state.doc_library.save(dt)
         else:
-            pats = self.state.current_bank.variables[var]
-            if len(pats) <= 1:
-                messagebox.showwarning("Нельзя", "Последний вариант нельзя удалить")
+            pats = self.state.current_bank.variables.get(var, [])
+            if not pats:
                 return
-            del pats[idx]
+            if len(pats) <= 1:
+                if not messagebox.askyesno(
+                        "Удалить переменную",
+                        f"«{var}» — последний вариант. Удалить переменную целиком?"):
+                    return
+                del self.state.current_bank.variables[var]
+            else:
+                del pats[idx]
+
         self.state.current_pattern_owner = None
         self.rebuild_tree()
 
@@ -419,13 +516,15 @@ class VariablesTab(BaseTab):
                                      "scope=region/document_region без областей не имеет смысла")
                 return
             if (not p.start_phrase and not p.end_phrase
-                    and p.scope == 'whole' and p.text_type == "Всё"):
+                    and p.scope in ('whole', 'global') and p.text_type == "Всё"):
                 messagebox.showerror("Пустой шаблон",
                                      "Задайте START/END, регион или text_type")
                 return
 
         var, dt_name, idx = self.state.current_pattern_owner or (None, None, None)
-        if dt_name:
+        if dt_name == GLOBAL_DOC_TYPE:
+            self.state.save_globals()
+        elif dt_name:
             dt = self.state.doc_library.get_by_name(dt_name)
             if dt:
                 self.state.doc_library.save(dt)
