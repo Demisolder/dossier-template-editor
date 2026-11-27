@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="b1237dd8-8ec0-4049-8fd6-c72c65b3df49" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/Project_Default.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/profiles_settings.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/ocr_project.iml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/.gitignore" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/__init__.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/classBankTemplate.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/classDocumentType.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/classDossierScanner.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/classPDFDocument.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/classSearchPattern.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/core/__init__.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/core/bank_template.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/core/document_type.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/core/dossier.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/core/search_pattern.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/editor_state.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/editor_tabs_build.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/editor_tabs_work.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/main.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/ocr/__init__.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/ocr/ocr_unified.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/ocr/pdf_document.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/ocr_unified.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/scanning/__init__.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/scanning/dossier_scanner.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/search/__init__.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/search/dispatcher.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/search/document_segments.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/search/field_extractors.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/search/line_helpers.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/search/locator.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/search/region_search.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/search/text_search.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/structure.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/template_editor.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/ui/__init__.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/ui/editor_state.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/ui/region_canvas.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/ui/tabs/__init__.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/ui/tabs/bank_tab.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/ui/tabs/base.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/ui/tabs/batch_tab.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/ui/tabs/documents_tab.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/ui/tabs/test_tab.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/ui/tabs/variables_tab.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/ui/template_editor.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/ui/widgets.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/scan_and_view.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/scan_text_in_folder/OCR_processor_v5.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/scan_text_in_folder/classGUI.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/scan_text_in_folder/classPDFDocument.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/scan_text_in_folder/classPDFProcessor.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/scan_text_in_folder/main.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/scan_to_text.py" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Python Script" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 1
+}</component>
+  <component name="ProjectId" id="3DhniRssEsY7gVrtBR7hsKCPDFf" />
+  <component name="ProjectLevelVcsManager" settingsEditedManually="true">
+    <ConfirmationsSetting value="2" id="Add" />
+  </component>
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Python.1.executor&quot;: &quot;Run&quot;,
+    &quot;Python.classGUI.executor&quot;: &quot;Run&quot;,
+    &quot;Python.main.executor&quot;: &quot;Run&quot;,
+    &quot;Python.run_ocr.executor&quot;: &quot;Run&quot;,
+    &quot;Python.scan_contacts v 1.1.executor&quot;: &quot;Run&quot;,
+    &quot;Python.scan_to_text.executor&quot;: &quot;Run&quot;,
+    &quot;Python.template_editor.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/a_ulanov/PycharmProjects/ocr_project/scan_text_in_folder&quot;
+  }
+}</component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\a_ulanov\PycharmProjects\ocr_project\scan_text_in_folder" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\a_ulanov\PycharmProjects\ocr_project\generator_templates\ui" />
+      <recent name="C:\Users\a_ulanov\PycharmProjects\ocr_project\generator_templates\ui\tabs" />
+      <recent name="C:\Users\a_ulanov\PycharmProjects\ocr_project" />
+    </key>
+  </component>
+  <component name="RunManager" selected="Python.template_editor">
+    <configuration name="1" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="ocr_project" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/1.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <configuration name="main" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="ocr_project" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/Новая папка" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/Новая папка/main.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <configuration name="scan_and_view" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="ocr_project" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/scan_text_in_folder" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="SCRIPT_NAME" value="C:\Users\a_ulanov\PycharmProjects\ocr_project\scan_and_view.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <configuration name="scan_to_text" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="ocr_project" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/scan_to_text.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <configuration name="template_editor" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="ocr_project" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/generator_templates" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/generator_templates/template_editor.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <recent_temporary>
+      <list>
+        <item itemvalue="Python.template_editor" />
+        <item itemvalue="Python.main" />
+        <item itemvalue="Python.scan_and_view" />
+        <item itemvalue="Python.1" />
+        <item itemvalue="Python.scan_to_text" />
+      </list>
+    </recent_temporary>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-python-sdk-d7ad00fb9fc3-c546a90a8094-com.jetbrains.pycharm.community.sharedIndexes.bundled-PC-242.23726.102" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="b1237dd8-8ec0-4049-8fd6-c72c65b3df49" name="Changes" comment="" />
+      <created>1778743295831</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1778743295831</updated>
+    </task>
+    <servers />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+</project>

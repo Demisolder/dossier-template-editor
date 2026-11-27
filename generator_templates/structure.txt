@@ -1,0 +1,47 @@
+project/
+├── main.py                          # точка входа
+│
+├── core/                            # 1. ДОМЕННЫЕ МОДЕЛИ (без UI, без OCR)
+│   ├── __init__.py
+│   ├── bank_template.py             # BankTemplate, TemplateLibrary
+│   ├── document_type.py             # DocumentTypeTemplate, DocumentTypeLibrary
+│   ├── search_pattern.py            # SearchPattern, RegionSpec
+│   └── dossier.py                   # Dossier (модель досье)
+│
+├── ocr/                             # 2. РАСПОЗНАВАНИЕ
+│   ├── __init__.py
+│   ├── ocr_unified.py               # UnifiedOCR, OCRPage, OCRLine
+│   └── pdf_document.py              # PDFDocument — оркестратор пайплайна
+│
+├── search/                          # 3. ПОИСК ПО ШАБЛОНАМ
+│   ├── __init__.py
+│   ├── line_helpers.py              # _get_line_start/_end/_paragraph_end
+│   ├── text_search.py               # find_text_between_words (фразы, line_mode)
+│   ├── field_extractors.py          # ИНН, паспорт, ФИО, email, телефон, адрес, дата
+│   ├── locator.py                   # _locate_full_text, _bbox_from_filtered
+│   ├── region_search.py             # поиск в областях (region / document_region)
+│   ├── document_segments.py         # границы сегментов документа
+│   └── dispatcher.py                # search_with_location — маршрутизация по scope
+│
+├── scanning/                        # 4. ОБХОД ПАПОК
+│   ├── __init__.py
+│   └── dossier_scanner.py           # scan_root, collect_supported_files
+│
+├── ui/                              # 5. ИНТЕРФЕЙС
+│   ├── __init__.py
+│   ├── template_editor.py           # TemplateEditor (главное окно)
+│   ├── editor_state.py              # EditorState (общее состояние вкладок)
+│   ├── region_canvas.py             # RegionCanvas (рисование областей)
+│   ├── widgets.py                   # Tooltip и прочие мелкие виджеты
+│   └── tabs/
+│       ├── __init__.py
+│       ├── base.py                  # BaseTab
+│       ├── bank_tab.py              # BankTab
+│       ├── documents_tab.py         # DocumentsTab
+│       ├── variables_tab.py         # VariablesTab
+│       ├── test_tab.py              # TestTab
+│       └── batch_tab.py             # BatchTab
+│
+├── templates/                       # ДАННЫЕ: JSON шаблонов банков
+├── doc_types/                       # ДАННЫЕ: JSON типов документов
+└── .ocr_cache/                      # ДАННЫЕ: кэш OCR

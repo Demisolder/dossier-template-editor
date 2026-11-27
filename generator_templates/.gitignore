@@ -1,0 +1,39 @@
+# ─── Python ───
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# ─── Виртуальные окружения ───
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# ─── Кэш OCR и картинок ───
+.ocr_cache/
+*.pkl
+img_cache/
+
+# ─── IDE ───
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ─── ОС ───
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ─── Логи и временные ───
+*.log
+*.tmp
+batch_results.csv
+
+# ─── Веса моделей (если качаются в проект) ───
+models/
+*.pth
+*.pt
+

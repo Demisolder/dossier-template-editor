@@ -1,0 +1,116 @@
+{
+  "name": "Анкета-заявление",
+  "anchor_variable": "анкета-заявление",
+  "version": "1.0",
+  "variable_order": [
+    "анкета-заявление",
+    "Мобильный телефон",
+    "почта"
+  ],
+  "variables": {
+    "анкета-заявление": [
+      {
+        "start_phrase": "анкета",
+        "end_phrase": "на получение кредита",
+        "include_start": true,
+        "include_end": true,
+        "exclude_start": false,
+        "exclude_end": false,
+        "text_type": "Всё",
+        "exclude_start_patterns": [],
+        "exclude_end_patterns": [],
+        "ignore_case": true,
+        "use_exclude_start": false,
+        "use_exclude_end": false,
+        "parent_variable": null,
+        "line_mode": "До конца абзаца",
+        "regions": [
+          {
+            "page": 1,
+            "x0": 0.043866774979691305,
+            "y0": 0.2645198389879241,
+            "x1": 0.5182186234817814,
+            "y1": 0.30758226037195996,
+            "weight": 100,
+            "strict": false,
+            "label": ""
+          }
+        ],
+        "use_region_only": true,
+        "scope": "whole",
+        "doc_type_name": "Анкета-заявление",
+        "use_phrases_in_region": false
+      }
+    ],
+    "Мобильный телефон": [
+      {
+        "start_phrase": "Мобильный телефон",
+        "end_phrase": "",
+        "include_start": true,
+        "include_end": true,
+        "exclude_start": false,
+        "exclude_end": false,
+        "text_type": "Телефон",
+        "exclude_start_patterns": [],
+        "exclude_end_patterns": [],
+        "ignore_case": true,
+        "use_exclude_start": false,
+        "use_exclude_end": false,
+        "parent_variable": null,
+        "line_mode": "До конца абзаца",
+        "regions": [
+          {
+            "page": 1,
+            "x0": 0.4918032786885246,
+            "y0": 0.6490066225165563,
+            "x1": 0.6252927400468384,
+            "y1": 0.6763245033112583,
+            "weight": 100,
+            "strict": false,
+            "label": ""
+          }
+        ],
+        "use_region_only": true,
+        "scope": "document_region",
+        "doc_type_name": "Анкета-заявление",
+        "use_phrases_in_region": true
+      }
+    ],
+    "почта": [
+      {
+        "start_phrase": "почты",
+        "end_phrase": "",
+        "include_start": true,
+        "include_end": true,
+        "exclude_start": false,
+        "exclude_end": false,
+        "text_type": "Email",
+        "exclude_start_patterns": [],
+        "exclude_end_patterns": [],
+        "ignore_case": true,
+        "use_exclude_start": false,
+        "use_exclude_end": false,
+        "parent_variable": null,
+        "line_mode": "До конца абзаца",
+        "regions": [
+          {
+            "page": 1,
+            "x0": 0.4882903981264637,
+            "y0": 0.6738410596026491,
+            "x1": 0.7072599531615925,
+            "y1": 0.7011589403973509,
+            "weight": 100,
+            "strict": false,
+            "label": ""
+          }
+        ],
+        "use_region_only": true,
+        "scope": "document_region",
+        "doc_type_name": "Анкета-заявление",
+        "use_phrases_in_region": true
+      }
+    ]
+  },
+  "page_span_mode": "page_count",
+  "page_span_count": 3
+}
