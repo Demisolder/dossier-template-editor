@@ -1,7 +1,7 @@
 # ui/tabs/variables_tab.py
 
 """Вкладка «3. Переменные»: список переменных банка, документов и свободных (глобальных),
-редактор SearchPattern (START/END, режим, тип, области, галочка фраз в регионе)."""
+редактор SearchPattern (START/END, режим, тип)."""
 import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog
 from generator_templates.core.global_variables import GLOBAL_DOC_TYPE
@@ -57,7 +57,6 @@ class VariablesTab(BaseTab):
                                             "global — в любом досье (вне банка)",
                                             "whole — во всём тексте досье",
                                             "document — только внутри документа",
-                                            "region — только в областях",
                                         ])
         self.scope_combo.pack(side='left', padx=4)
         self.scope_combo.bind('<<ComboboxSelected>>', lambda e: self.on_scope_change())
@@ -68,17 +67,9 @@ class VariablesTab(BaseTab):
                                            state='readonly', width=25)
         self.doc_type_combo.bind('<<ComboboxSelected>>', lambda e: self.on_field_change())
 
-        self.doc_region_label = ttk.Label(scope_row, text="Области:")
-        self.doc_region_var = tk.BooleanVar(value=False)
-        self.doc_region_cb = ttk.Checkbutton(
-            scope_row, text="📌 только в областях",
-            variable=self.doc_region_var,
-            command=self.on_scope_change)
-
         f1 = ttk.Frame(parent)
         f1.pack(fill='x', padx=6, pady=2)
         ttk.Label(f1, text="START:", width=10).pack(side='left')
-        # ← редактируемое поле: можно вводить/удалять/копировать/вставлять
         self.start_entry = ttk.Entry(f1)
         self.start_entry.pack(side='left', fill='x', expand=True, padx=2)
         self.start_entry.bind('<KeyRelease>',
@@ -102,6 +93,12 @@ class VariablesTab(BaseTab):
                              "Вся текущая строка"]).pack(side='left', padx=2)
         ttk.Label(f3, text="Тип:").pack(side='left', padx=(12, 2))
 
+        self.type_var = tk.StringVar()
+        ttk.Combobox(f3, textvariable=self.type_var, state='readonly',
+                     values=["Всё", "Только цифры и знаки", "Только буквы и знаки",
+                             "Дата", "ФИО", "ИНН", "Почтовый индекс", "Адрес",
+                             "Паспорт", "Телефон", "Email"]).pack(side='left', padx=2)
+
         f4 = ttk.Frame(parent)
         f4.pack(fill='x', padx=6, pady=2)
         ttk.Label(f4, text="Внутри:", width=10).pack(side='left')
@@ -111,37 +108,10 @@ class VariablesTab(BaseTab):
         self.parent_combo.pack(side='left', padx=2)
         self.parent_combo.bind('<<ComboboxSelected>>', lambda e: self.on_field_change())
 
-        self.type_var = tk.StringVar()
-        ttk.Combobox(f3, textvariable=self.type_var, state='readonly',
-                     values=["Всё", "Только цифры и знаки", "Только буквы и знаки",
-                             "Дата", "ФИО", "ИНН", "Почтовый индекс", "Адрес",
-                             "Паспорт", "Телефон", "Email"]).pack(side='left', padx=2)
-
         self.line_mode_var.trace_add(
             'write', lambda _name, _idx, _mode: self.on_field_change())
         self.type_var.trace_add(
             'write', lambda _name, _idx, _mode: self.on_field_change())
-
-        self.region_frame = ttk.LabelFrame(parent, text="Области (scope=region)")
-        self.region_hint = ttk.Label(self.region_frame, text="",
-                                     foreground='#1565c0')
-        self.region_hint.pack(anchor='w', padx=4, pady=2)
-        ttk.Label(self.region_frame,
-                  text="Области задаются во вкладке «4. Тест» (выделение мышью на изображении).",
-                  foreground='#666').pack(anchor='w', padx=4)
-
-        self.use_phrases_var = tk.BooleanVar(value=False)
-        ttk.Checkbutton(
-            self.region_frame,
-            text="Использовать START/END внутри области (иначе — ближайшая строка)",
-            variable=self.use_phrases_var,
-            command=self.on_field_change,
-        ).pack(anchor='w', padx=4, pady=2)
-
-        bf = ttk.Frame(self.region_frame)
-        bf.pack(fill='x', padx=4, pady=4)
-        ttk.Button(bf, text="✕ Очистить области",
-                   command=self.clear_regions).pack(side='left')
 
         btns = ttk.Frame(parent)
         btns.pack(fill='x', padx=6, pady=8)
@@ -224,19 +194,10 @@ class VariablesTab(BaseTab):
             scope = p.scope
             if scope == 'global':
                 self.scope_var.set("global — в любом досье (вне банка)")
-                self.doc_region_var.set(False)
-            elif scope == 'whole':
-                self.scope_var.set("whole — во всём тексте досье")
-                self.doc_region_var.set(False)
             elif scope == 'document':
                 self.scope_var.set("document — только внутри документа")
-                self.doc_region_var.set(False)
-            elif scope == 'document_region':
-                self.scope_var.set("document — только внутри документа")
-                self.doc_region_var.set(True)
-            else:  # region
-                self.scope_var.set("region — только в областях")
-                self.doc_region_var.set(False)
+            else:
+                self.scope_var.set("whole — во всём тексте досье")
 
             names = [""]
             owner = self.state.current_pattern_owner
@@ -252,9 +213,10 @@ class VariablesTab(BaseTab):
                     names += [v for v in self.state.current_bank.variables if v != var]
             self.parent_combo['values'] = names
             self.parent_var.set(getattr(p, 'parent_variable', None) or "")
-            # names = [dt.name for dt in self.state.get_doc_types_for_bank()]
-            self.doc_type_combo['values'] = names
-            self.doc_type_var.set(p.doc_type_name or (names[0] if names else ""))
+
+            doc_names = [dt.name for dt in self.state.get_doc_types_for_bank()]
+            self.doc_type_combo['values'] = doc_names
+            self.doc_type_var.set(p.doc_type_name or (doc_names[0] if doc_names else ""))
             self._update_scope_visibility()
 
             self.start_entry.delete(0, 'end')
@@ -265,8 +227,6 @@ class VariablesTab(BaseTab):
 
             self.line_mode_var.set(p.line_mode)
             self.type_var.set(p.text_type)
-            self.region_hint.config(text=f"Областей: {len(p.regions)}")
-            self.use_phrases_var.set(bool(getattr(p, 'use_phrases_in_region', False)))
         finally:
             self._loading = False
 
@@ -277,24 +237,10 @@ class VariablesTab(BaseTab):
                 self.doc_type_label.pack(side='left', padx=(12, 2))
             if not self.doc_type_combo.winfo_manager():
                 self.doc_type_combo.pack(side='left', padx=2)
-            if not self.doc_region_cb.winfo_manager():
-                self.doc_region_cb.pack(side='left', padx=(12, 2))
         else:
-            for w in (self.doc_type_label, self.doc_type_combo, self.doc_region_cb):
+            for w in (self.doc_type_label, self.doc_type_combo):
                 if w.winfo_manager():
                     w.pack_forget()
-
-        # регионы (панель «Области») показывать и для region, и для document+region
-        show_regions = (scope.startswith('region')
-                        or (scope.startswith('document')
-                            and self.doc_region_var.get()))
-        if show_regions:
-            if not self.region_frame.winfo_manager():
-                self.region_frame.pack(fill='x', padx=6, pady=6,
-                                       before=self._btns_frame)
-        else:
-            if self.region_frame.winfo_manager():
-                self.region_frame.pack_forget()
 
     def on_scope_change(self):
         if self._loading:
@@ -303,7 +249,6 @@ class VariablesTab(BaseTab):
         self.on_field_change()
 
     def _on_phrase_edit(self, which: str):
-        """Запись START/END из редактируемых полей в паттерн."""
         if self._loading:
             return
         p = self._current_pattern()
@@ -328,16 +273,14 @@ class VariablesTab(BaseTab):
         if val.startswith('global'):
             p.scope = 'global'
             p.doc_type_name = ""
-        elif val.startswith('whole'):
-            p.scope = 'whole'
         elif val.startswith('document'):
-            p.scope = 'document_region' if self.doc_region_var.get() else 'document'
+            p.scope = 'document'
             p.doc_type_name = self.doc_type_var.get()
         else:
-            p.scope = 'region'
+            p.scope = 'whole'
+            p.doc_type_name = ""
         p.line_mode = self.line_mode_var.get()
         p.text_type = self.type_var.get()
-        p.use_phrases_in_region = self.use_phrases_var.get()
 
         if dt_name == GLOBAL_DOC_TYPE:
             iid = f"global|{var}|{idx}"
@@ -361,14 +304,6 @@ class VariablesTab(BaseTab):
         if self.tree.exists(iid):
             self.tree.selection_set(iid)
             self.tree.see(iid)
-
-    def clear_regions(self):
-        p = self._current_pattern()
-        if not p:
-            return
-        p.regions = []
-        self.region_hint.config(text="Областей: 0")
-        self.save_current(quiet=True)
 
     def _current_pattern(self):
         if not self.state.current_pattern_owner:
@@ -402,7 +337,6 @@ class VariablesTab(BaseTab):
         self.rebuild_tree()
 
     def add_global_variable(self):
-        """Свободная переменная — ищется в любом досье, вне банка и документов."""
         name = simpledialog.askstring(
             "Глобальная переменная",
             "Имя переменной (ищется в любом досье, даже если банк не определился):",
@@ -511,14 +445,10 @@ class VariablesTab(BaseTab):
     def save_current(self, quiet=False):
         p = self._current_pattern()
         if p is not None:
-            if p.scope in ('region', 'document_region') and not p.regions:
-                messagebox.showerror("Пустой шаблон",
-                                     "scope=region/document_region без областей не имеет смысла")
-                return
             if (not p.start_phrase and not p.end_phrase
                     and p.scope in ('whole', 'global') and p.text_type == "Всё"):
                 messagebox.showerror("Пустой шаблон",
-                                     "Задайте START/END, регион или text_type")
+                                     "Задайте START/END или text_type")
                 return
 
         var, dt_name, idx = self.state.current_pattern_owner or (None, None, None)

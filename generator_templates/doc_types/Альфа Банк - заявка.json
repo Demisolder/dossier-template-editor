@@ -1,0 +1,74 @@
+{
+  "name": "Альфа Банк - заявка",
+  "anchor_variable": "маркер альфа-банк заявка",
+  "version": "1.0",
+  "variable_order": [
+    "маркер альфа-банк заявка",
+    "мобильный",
+    "городской телефон"
+  ],
+  "variables": {
+    "маркер альфа-банк заявка": [
+      {
+        "start_phrase": "ПРЕДВАРИТЕЛЬНАЯ ЗАЯВКА",
+        "end_phrase": "НА ПОЛУЧЕНИЕ КРЕДИТНОЙ КАРТЫ",
+        "include_start": true,
+        "include_end": false,
+        "exclude_start": false,
+        "exclude_end": false,
+        "text_type": "Всё",
+        "exclude_start_patterns": [],
+        "exclude_end_patterns": [],
+        "ignore_case": true,
+        "use_exclude_start": false,
+        "use_exclude_end": false,
+        "parent_variable": null,
+        "line_mode": "До конца абзаца",
+        "scope": "document",
+        "doc_type_name": "Альфа Банк - заявка"
+      }
+    ],
+    "мобильный": [
+      {
+        "start_phrase": "Мобильный",
+        "end_phrase": "",
+        "include_start": false,
+        "include_end": false,
+        "exclude_start": false,
+        "exclude_end": false,
+        "text_type": "Телефон",
+        "exclude_start_patterns": [],
+        "exclude_end_patterns": [],
+        "ignore_case": true,
+        "use_exclude_start": false,
+        "use_exclude_end": false,
+        "parent_variable": null,
+        "line_mode": "До конца строки",
+        "scope": "document",
+        "doc_type_name": "Альфа Банк - заявка"
+      }
+    ],
+    "городской телефон": [
+      {
+        "start_phrase": "(городской, не мобильный):",
+        "end_phrase": "",
+        "include_start": false,
+        "include_end": false,
+        "exclude_start": false,
+        "exclude_end": false,
+        "text_type": "Всё",
+        "exclude_start_patterns": [],
+        "exclude_end_patterns": [],
+        "ignore_case": true,
+        "use_exclude_start": false,
+        "use_exclude_end": false,
+        "parent_variable": null,
+        "line_mode": "До конца строки",
+        "scope": "document",
+        "doc_type_name": "Альфа Банк - заявка"
+      }
+    ]
+  },
+  "page_span_mode": "page_count",
+  "page_span_count": 4
+}

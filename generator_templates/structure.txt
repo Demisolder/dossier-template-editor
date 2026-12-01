@@ -5,7 +5,8 @@ project/
 │   ├── __init__.py
 │   ├── bank_template.py             # BankTemplate, TemplateLibrary
 │   ├── document_type.py             # DocumentTypeTemplate, DocumentTypeLibrary
-│   ├── search_pattern.py            # SearchPattern, RegionSpec
+│   ├── search_pattern.py            # SearchPattern (scope: global/whole/document)
+│   ├── global_variables.py          # GlobalVariableLibrary, GLOBAL_DOC_TYPE
 │   └── dossier.py                   # Dossier (модель досье)
 │
 ├── ocr/                             # 2. РАСПОЗНАВАНИЕ
@@ -15,12 +16,13 @@ project/
 │
 ├── search/                          # 3. ПОИСК ПО ШАБЛОНАМ
 │   ├── __init__.py
-│   ├── line_helpers.py              # _get_line_start/_end/_paragraph_end
+│   ├── line_helpers.py              # get_line_start / get_line_end / get_paragraph_end
 │   ├── text_search.py               # find_text_between_words (фразы, line_mode)
 │   ├── field_extractors.py          # ИНН, паспорт, ФИО, email, телефон, адрес, дата
-│   ├── locator.py                   # _locate_full_text, _bbox_from_filtered
-│   ├── region_search.py             # поиск в областях (region / document_region)
-│   ├── document_segments.py         # границы сегментов документа
+│   ├── locator.py                   # locate_full_text, bbox_from_filtered (подсветка)
+│   ├── document_segments.py         # границы сегментов документа по якорям
+│   ├── document_search.py           # поиск внутри сегмента документа
+│   ├── parent_search.py             # поиск внутри текста parent-переменной
 │   └── dispatcher.py                # search_with_location — маршрутизация по scope
 │
 ├── scanning/                        # 4. ОБХОД ПАПОК
@@ -31,17 +33,17 @@ project/
 │   ├── __init__.py
 │   ├── template_editor.py           # TemplateEditor (главное окно)
 │   ├── editor_state.py              # EditorState (общее состояние вкладок)
-│   ├── region_canvas.py             # RegionCanvas (рисование областей)
 │   ├── widgets.py                   # Tooltip и прочие мелкие виджеты
 │   └── tabs/
 │       ├── __init__.py
 │       ├── base.py                  # BaseTab
-│       ├── bank_tab.py              # BankTab
-│       ├── documents_tab.py         # DocumentsTab
-│       ├── variables_tab.py         # VariablesTab
-│       ├── test_tab.py              # TestTab
-│       └── batch_tab.py             # BatchTab
+│       ├── bank_tab.py              # 1. Банк — выбор/создание шаблона банка
+│       ├── documents_tab.py         # 2. Документы — типы документов и якоря
+│       ├── variables_tab.py         # 3. Переменные — START/END, scope, parent
+│       ├── test_tab.py              # 4. Тест — просмотр страниц, OCR, прогон
+│       └── batch_tab.py             # 5. Прогон — пакетная обработка досье → CSV
 │
 ├── templates/                       # ДАННЫЕ: JSON шаблонов банков
 ├── doc_types/                       # ДАННЫЕ: JSON типов документов
+├── globals/                         # ДАННЫЕ: global_variables.json
 └── .ocr_cache/                      # ДАННЫЕ: кэш OCR

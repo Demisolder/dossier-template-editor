@@ -1,22 +1,16 @@
 # dossier_scanner.py
 import os
-import re
+from pathlib import Path
 from typing import List
 from generator_templates.core import Dossier
+from generator_templates.core.bank_template import TemplateLibrary
+from generator_templates.scanning.path_parser import parse_path
 
 SUPPORTED_DOC_EXT = {'.pdf', '.tif', '.tiff', '.png', '.jpg', '.jpeg'}
-SKIP_EXT = {'.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.rtf', '.odt', '.txt'}
-DOSSIER_NAME_RE = re.compile(r'(№|номер)\s*\d+', re.IGNORECASE)
-
-
-
-def is_dossier_folder_name(name: str) -> bool:
-    """Похоже ли имя папки на досье (ФИО №договора / №договора)."""
-    return bool(DOSSIER_NAME_RE.search(name))
 
 
 def collect_supported_files(folder: str, recursive: bool = True) -> List[str]:
-    """PDF/TIFF/PNG/JPEG, без Word/Excel."""
+    """Оставляем как было — только расширения."""
     result = []
     if recursive:
         for dirpath, _, filenames in os.walk(folder):
@@ -26,47 +20,40 @@ def collect_supported_files(folder: str, recursive: bool = True) -> List[str]:
     else:
         for f in os.listdir(folder):
             full = os.path.join(folder, f)
-            if os.path.isfile(full) and os.path.splitext(f)[1].lower() in SUPPORTED_DOC_EXT:
+            if os.path.isfile(full) and os.path.splitext(full)[1].lower() in SUPPORTED_DOC_EXT:
                 result.append(full)
     return result
 
 
-def scan_root(root_path: str) -> List[Dossier]:
-    """
-    Возвращает список досье из папки:
-      - подпапка с "№"/"номер" в названии → одно досье
-      - одиночный файл → одно досье
-      - подпапка без "№" → рекурсивно ищем досье внутри
-    Word/Excel игнорируются.
-    """
-    result: List[Dossier] = []
+def scan_root(root_path: str, lib: TemplateLibrary) -> tuple[list[Dossier], list[dict]]:
+    """Новая сигнатура: (dossiers, errors). Требует TemplateLibrary."""
     if not os.path.isdir(root_path):
-        return result
+        return [], []
 
-    # Сама папка — досье?
-    if is_dossier_folder_name(os.path.basename(root_path.rstrip(os.sep))):
-        d = Dossier(os.path.basename(root_path.rstrip(os.sep)), root_path)
-        d.files = collect_supported_files(root_path)
-        if d.files:
-            result.append(d)
-        return result
+    groups: dict[tuple, Dossier] = {}
+    errors: list[dict] = []
 
-    for name in sorted(os.listdir(root_path)):
-        full = os.path.join(root_path, name)
-        if os.path.isfile(full):
-            if os.path.splitext(name)[1].lower() in SUPPORTED_DOC_EXT:
-                d = Dossier(os.path.splitext(name)[0], full)
-                d.files = [full]
-                result.append(d)
+    for path in collect_supported_files(root_path):
+        rel = Path(path).relative_to(root_path)
+        segments = list(rel.parts)
+        res = parse_path(segments, lib)
+
+        if res.error == 'bank_unknown':
+            errors.append({"file": str(rel), "reason": "bank_unknown"})
+            continue
+        if res.error == 'contract_unknown':
+            errors.append({"file": str(rel), "reason": "contract_unknown",
+                           "bank": res.bank_name})
             continue
 
-        if is_dossier_folder_name(name):
-            d = Dossier(name, full)
-            d.files = collect_supported_files(full)
-            if d.files:
-                result.append(d)
-        else:
-            # это папка банка / контейнер — рекурсивно ищем досье
-            result.extend(scan_root(full))
+        key = (res.bank_name, res.contract_id)
+        if key not in groups:
+            groups[key] = Dossier(
+                contract_id=res.contract_id,
+                bank_name=res.bank_name,
+                root_path=str(rel.parent) if rel.parent else "",
+            )
+            groups[key].bank_template = res.bank_template
+        groups[key].files.append(path)
 
-    return result
+    return list(groups.values()), errors

@@ -9,6 +9,8 @@ from generator_templates.ui.tabs.batch_tab import BatchTab
 from generator_templates.ui.tabs.variables_tab import VariablesTab
 from generator_templates.ui.tabs.test_tab import TestTab
 
+from generator_templates.ui.tabs.paths_tab import PathsTab
+
 
 class TemplateEditor:
     def __init__(self, root: tk.Tk):
@@ -28,13 +30,14 @@ class TemplateEditor:
         ttk.Button(top, text="💾 Сохранить всё",
                    command=self.save_all).pack(side='right')
 
+
         # Notebook с 5 вкладками
         self.notebook = ttk.Notebook(root)
         self.notebook.pack(fill='both', expand=True, padx=8, pady=4)
 
         # создаём вкладки в порядке order
         self.tabs = {}
-        tab_classes = [BankTab, DocumentsTab, VariablesTab, TestTab, BatchTab]
+        tab_classes = [PathsTab, BankTab, DocumentsTab, VariablesTab, TestTab, BatchTab]
         tab_classes.sort(key=lambda c: c.order)
         for cls in tab_classes:
             frame = cls(self.notebook, self.state, self)
@@ -46,7 +49,7 @@ class TemplateEditor:
     def goto_tab(self, order: int):
         """Переключиться на вкладку с заданным order (1..5)."""
         for i, cls in enumerate(sorted(
-                [BankTab, DocumentsTab, VariablesTab, TestTab, BatchTab],
+                [PathsTab, BankTab, DocumentsTab, VariablesTab, TestTab, BatchTab],
                 key=lambda c: c.order)):
             if cls.order == order:
                 self.notebook.select(i)

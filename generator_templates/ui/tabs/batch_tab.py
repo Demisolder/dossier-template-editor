@@ -76,7 +76,8 @@ class BatchTab(BaseTab):
             messagebox.showinfo("Нет досье", "Сначала откройте папку во вкладке «1. Банк»")
             return
         out_path = filedialog.asksaveasfilename(
-            defaultextension='.csv', filetypes=[('CSV', '*.csv')], initialfile='batch_results.csv')
+            defaultextension='.xlsx', filetypes=[('Excel', '*.xlsx')],
+            initialfile='batch_results.xlsx')
         if not out_path:
             return
 
@@ -85,86 +86,17 @@ class BatchTab(BaseTab):
             bank_name = self.batch_bank_var.get().strip()
             forced_bank = self.state.bank_library.get_by_name(bank_name)
             if forced_bank is None:
-                messagebox.showerror("Банк не выбран", "Выберите банк из списка или включите автоопределение")
+                messagebox.showerror("Банк не выбран", "Выберите банк или включите автоопределение")
                 return
 
-        all_vars = set()
-        # свободные (глобальные) переменные ищутся в любом досье
-        all_vars.update(self.state.global_variables.keys())
-        banks_for_vars = [forced_bank] if forced_bank else self.state.bank_library.templates
-        for bank in banks_for_vars:
-            all_vars.update(bank.variables.keys())
-            for dt_name in bank.doc_type_names:
-                dt = self.state.doc_library.get_by_name(dt_name)
-                if dt:
-                    all_vars.update(dt.variables.keys())
-        var_list = sorted(all_vars)
+        from generator_templates.scanning.batch_runner import run_dossiers
+        from generator_templates.report.xlsx_writer import write_xlsx
 
-        rows = []
-        bank_stats = {}
         self.log.delete('1.0', 'end')
         self.log.insert('end', f"Обработка {len(self.state.dossiers)} досье...\n")
 
-        for d in self.state.dossiers:
-            if not d.files:
-                continue
-            first = d.files[0]
+        rows, errors = run_dossiers(self.state, self.state.dossiers, forced_bank)
+        write_xlsx(rows, errors, out_path)
 
-            # Единый движок
-            found, detected_bank, detected_types, scanned, total = self.state.parse_dossier(first, forced_bank)
-
-            # Запись в CSV
-            row = {'dossier': d.dossier_id, 'bank': detected_bank.bank_name if detected_bank else '',
-                   'files': len(d.files)}
-            for var in var_list:
-                row[var] = ''
-
-            if detected_bank:
-                bank_stats[detected_bank.bank_name] = bank_stats.get(detected_bank.bank_name, 0) + 1
-
-            # Берем первый найденный вариант для каждой переменной
-            # (банк → документы → глобальные; кто первый нашёлся, тот и записывается)
-            if detected_bank:
-                for var, pats in detected_bank.variables.items():
-                    for i in range(len(pats)):
-                        entry = found.get((var, None, i))
-                        if entry:
-                            row[var] = entry[1].get('value', '')
-                            break
-            for dt in (detected_types or []):
-                for var, pats in dt.variables.items():
-                    if row.get(var):
-                        continue
-                    for i in range(len(pats)):
-                        entry = found.get((var, dt.name, i))
-                        if entry:
-                            row[var] = entry[1].get('value', '')
-                            break
-            # свободные (глобальные) переменные
-            for var, pats in self.state.global_variables.items():
-                if row.get(var):
-                    continue
-                for i in range(len(pats)):
-                    entry = found.get((var, GLOBAL_DOC_TYPE, i))
-                    if entry:
-                        row[var] = entry[1].get('value', '')
-                        break
-
-            rows.append(row)
-            self.state.clear_page_cache_for(first)
-
-            bank_label = detected_bank.bank_name if detected_bank else "банк не определён"
-            self.log.insert('end', f"  {d.dossier_id}: {bank_label} ({scanned}/{total} стр.)\n")
-            self.log.update_idletasks()
-
-        try:
-            with open(out_path, 'w', encoding='utf-8-sig', newline='') as f:
-                w = csv.DictWriter(f, fieldnames=['dossier', 'bank', 'files'] + var_list, delimiter=';')
-                w.writeheader()
-                w.writerows(rows)
-            self.log.insert('end', f"\nГотово: {out_path}\n")
-            self.log.insert('end', "\nРаспознанные банки:\n")
-            for b, n in sorted(bank_stats.items()):
-                self.log.insert('end', f"  {b}: {n}\n")
-        except Exception as e:
-            messagebox.showerror("Ошибка записи", f"Не удалось сохранить CSV:\n{e}")
+        self.log.insert('end', f"\nГотово: {out_path}\n")
+        self.log.insert('end', f"Строк: {len(rows)}, ошибок: {len(errors)}\n")

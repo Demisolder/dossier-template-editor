@@ -45,6 +45,8 @@ class EditorState:
             dpi=300, use_easyocr=True, preprocess=True,
             remove_grid=False, cache_dir=".ocr_cache",
         )
+        self.ocr.clean_old_cache(days=30)
+        self.ocr.clean_cache_by_size(max_size_gb=2.0)
 
         self.current_pattern_owner: tuple[str, str | None, int] | None = None
         # (var_name, doc_type_name|None|GLOBAL_DOC_TYPE, pattern_idx)
@@ -158,9 +160,44 @@ class EditorState:
                     break
         return result, doc_start_pages  # ← без fallback
 
+    # ─────────────────────────────────────────────────────────────────
+    #  Публичный вход: один файл (вкладка «Тест», старая семантика)
+    # ─────────────────────────────────────────────────────────────────
     def parse_dossier(self, path: str, forced_bank=None):
-
+        """Один файл. Оставлено для совместимости — UI «Тест» зовёт именно это."""
+        try:
+            total = self.get_page_count(path)
+        except Exception:
+            return {}, None, [], 0, 0
         pages = []
+        for page_num in range(1, total + 1):
+            page = self.get_page(path, page_num)
+            if page is not None:
+                pages.append(page)
+        return self._parse_pages(pages, forced_bank)
+
+    # ─────────────────────────────────────────────────────────────────
+    #  Публичный вход: группа файлов (одно досье из batch)
+    # ─────────────────────────────────────────────────────────────────
+    def parse_dossier_group(self, files: list, forced_bank=None):
+        """Группа файлов → одно досье. Все страницы всех файлов склеиваются
+        в один поток (как если бы это был один многостраничный PDF)."""
+        all_pages = []
+        for f in files:
+            try:
+                all_pages.extend(self.get_pages_for_file(f))
+            except Exception:
+                # битый файл не должен ронять всю группу
+                continue
+        return self._parse_pages(all_pages, forced_bank)
+
+    # ─────────────────────────────────────────────────────────────────
+    #  ОБЩИЙ ЦИКЛ — единственное реальное изменение:
+    #    было: for page_num in range(1, total+1): page = self.get_page(path, page_num); pages.append(page)
+    #    стало: for idx, page in enumerate(pages, 1): ... accumulated = pages[:idx]
+    #  Всё остальное — тело из старого parse_dossier, один-в-один.
+    # ─────────────────────────────────────────────────────────────────
+    def _parse_pages(self, pages, forced_bank=None):
         found = {}
         detected_bank = forced_bank
         detected_types = None
@@ -174,11 +211,6 @@ class EditorState:
             for i, p in enumerate(pats):
                 needed[(var, GLOBAL_DOC_TYPE, i)] = p
 
-        try:
-            total = self.get_page_count(path)
-        except Exception:
-            return found, None, [], 0, 0
-
         if forced_bank:
             declared = [self.doc_library.get_by_name(n) for n in forced_bank.doc_type_names]
             detected_types = [dt for dt in declared if dt]
@@ -190,16 +222,17 @@ class EditorState:
                     for i, p in enumerate(pats):
                         needed[(var, dt.name, i)] = p
 
-        for page_num in range(1, total + 1):
-            page = self.get_page(path, page_num)
+        total = len(pages)
+
+        for idx, page in enumerate(pages, 1):
             if page is None:
                 continue
-            pages.append(page)
-            scanned = page_num
+            scanned = idx
+            accumulated = pages[:idx]  # ← «pages» в старой терминологии
 
             # 0. Поиск глобальных переменных — НЕ зависит от банка
             if any(k[1] == GLOBAL_DOC_TYPE and k not in found for k in needed):
-                doc = PDFDocument.from_ocr_pages(pages)
+                doc = PDFDocument.from_ocr_pages(accumulated)
                 for key in self._sort_by_parent_depth(needed):
                     if key[1] != GLOBAL_DOC_TYPE or key in found:
                         continue
@@ -224,11 +257,11 @@ class EditorState:
                         parent_location=parent_location,
                     )
                     if r:
-                        found[key] = (page_num, r)
+                        found[key] = (idx, r)
 
             # 1. Определение банка
             if detected_bank is None:
-                text = "\n".join(p.text for p in pages)
+                text = "\n".join(p.text for p in accumulated)
                 detected_bank = self.bank_library.detect_bank(text)
                 if not detected_bank:
                     continue
@@ -238,7 +271,8 @@ class EditorState:
                 declared = [self.doc_library.get_by_name(n) for n in detected_bank.doc_type_names]
                 declared = [dt for dt in declared if dt]
 
-                new_types, new_pages = self._detect_doc_types_by_pages(pages, detected_bank, declared)
+                new_types, new_pages = self._detect_doc_types_by_pages(
+                    accumulated, detected_bank, declared)
                 doc_start_pages.update(new_pages)
                 detected_types = new_types
 
@@ -251,7 +285,7 @@ class EditorState:
 
             # 3. Поиск переменных (глобальные уже искали выше — пропускаем)
             if needed and len(found) < len(needed):
-                doc = PDFDocument.from_ocr_pages(pages)
+                doc = PDFDocument.from_ocr_pages(accumulated)
                 for key in self._sort_by_parent_depth(needed):
                     if key in found:
                         continue
@@ -267,7 +301,7 @@ class EditorState:
                         _, parent_result = found[parent_key]
                         parent_raw = parent_result.get('raw')
                         if not parent_raw:
-                            continue  # родитель нашёлся, но raw пуст — нечего искать
+                            continue  # родитель нашёлся, но raw пуст
                         parent_location = {
                             'page': parent_result.get('page'),
                             'bbox': parent_result.get('bbox'),
@@ -278,13 +312,12 @@ class EditorState:
                         parent_location=parent_location,
                     )
                     if r:
-                        found[key] = (page_num, r)
+                        found[key] = (idx, r)
 
             # 4. Умный ранний выход
             # Выходим, только если все документы, которые мы ЖДАЛИ, найдены,
             # и все их переменные извлечены.
             if detected_bank is not None and needed and len(found) == len(needed):
-                # Проверяем, что мы просканировали хотя бы до конца последнего найденного документа
                 max_doc_page = max(doc_start_pages.values()) if doc_start_pages else 0
                 if scanned >= max_doc_page:
                     break

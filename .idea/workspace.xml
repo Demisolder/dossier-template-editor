@@ -5,36 +5,34 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="b1237dd8-8ec0-4049-8fd6-c72c65b3df49" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/generator_templates/core/global_variables.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/generator_templates/search/document_search.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/generator_templates/search/parent_search.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/cli.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/report/xlsx_writer.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/scanning/batch_runner.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/scanning/path_parser.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/generator_templates/ui/tabs/paths_tab.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/classBankTemplate.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/classDocumentType.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/classDossierScanner.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/classPDFDocument.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/classSearchPattern.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/generator_templates/core/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/core/__init__.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/generator_templates/core/bank_template.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/core/bank_template.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/generator_templates/core/dossier.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/core/dossier.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/generator_templates/core/search_pattern.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/core/search_pattern.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/generator_templates/doc_types/Анкета-заявление.json" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/doc_types/Анкета-заявление.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/editor_state.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/editor_tabs_build.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/editor_tabs_work.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/main.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/ocr/pdf_document.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/ocr/pdf_document.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/ocr_unified.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/generator_templates/ocr/ocr_unified.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/ocr/ocr_unified.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/generator_templates/scanning/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/scanning/__init__.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/generator_templates/scanning/dossier_scanner.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/scanning/dossier_scanner.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/generator_templates/search/dispatcher.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/search/dispatcher.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/search/document_segments.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/search/document_segments.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/generator_templates/search/field_extractors.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/search/field_extractors.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/search/line_helpers.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/search/line_helpers.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/generator_templates/search/locator.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/search/locator.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/search/region_search.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/search/region_search.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/search/text_search.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/search/text_search.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/template_editor.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/generator_templates/search/region_search.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/generator_templates/structure.txt" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/structure.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/generator_templates/templates/ВТБ.json" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/templates/ВТБ.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/generator_templates/ui/editor_state.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/ui/editor_state.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/generator_templates/ui/region_canvas.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/generator_templates/ui/tabs/bank_tab.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/ui/tabs/bank_tab.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/generator_templates/ui/tabs/batch_tab.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/ui/tabs/batch_tab.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/generator_templates/ui/tabs/test_tab.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/ui/tabs/test_tab.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/generator_templates/ui/tabs/variables_tab.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/ui/tabs/variables_tab.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/generator_templates/ui/template_editor.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/ui/template_editor.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/generator_templates/ui/widgets.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/ui/widgets.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -254,44 +252,9 @@
     <breakpoint-manager>
       <breakpoints>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/generator_templates/ui/editor_state.py</url>
-          <line>252</line>
-          <option name="timeStamp" value="7" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/generator_templates/search/region_search.py</url>
-          <line>66</line>
-          <option name="timeStamp" value="8" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/generator_templates/search/region_search.py</url>
-          <line>53</line>
-          <option name="timeStamp" value="9" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/generator_templates/ui/tabs/test_tab.py</url>
-          <line>460</line>
+          <line>400</line>
           <option name="timeStamp" value="10" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/generator_templates/ui/editor_state.py</url>
-          <line>177</line>
-          <option name="timeStamp" value="11" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/generator_templates/search/dispatcher.py</url>
-          <line>60</line>
-          <option name="timeStamp" value="12" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/generator_templates/ui/editor_state.py</url>
-          <line>274</line>
-          <option name="timeStamp" value="13" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/generator_templates/ui/editor_state.py</url>
-          <line>242</line>
-          <option name="timeStamp" value="14" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

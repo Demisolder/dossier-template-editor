@@ -215,3 +215,29 @@ def apply_text_type(found_text: str, text_type: str) -> str | None:
     if text_type == "Email":
         return extract_email(found_text)
     return found_text
+
+def extract_all_phones(text: str) -> list[str]:
+    """ВСЕ уникальные телефоны (не только первый)."""
+    if not text:
+        return []
+    pattern = re.compile(
+        r'(?:\+7|8)?[\s\-\(]*(\d{3})[\s\-\)]*(\d{3})[\s\-]*(\d{2})[\s\-]*(\d{2})')
+    seen, result = set(), []
+    for m in pattern.finditer(text):
+        phone = f"+7{m.group(1)}{m.group(2)}{m.group(3)}{m.group(4)}"
+        if phone not in seen:
+            seen.add(phone)
+            result.append(phone)
+    return result
+
+
+def extract_all_emails(text: str) -> list[str]:
+    if not text:
+        return []
+    seen, result = set(), []
+    for m in re.finditer(r'[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+', text):
+        e = m.group(0)
+        if e not in seen:
+            seen.add(e)
+            result.append(e)
+    return result

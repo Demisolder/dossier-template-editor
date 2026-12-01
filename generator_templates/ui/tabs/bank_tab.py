@@ -112,13 +112,27 @@ class BankTab(BaseTab):
         folder = filedialog.askdirectory(title="Папка с досье")
         if not folder:
             return
-        self.state.dossiers = scan_root(folder)
+
+        # ИСПРАВЛЕНО: передаем self.state.bank_library и распаковываем errors
+        self.state.dossiers, errors = scan_root(folder, self.state.bank_library)
+
         self.folder_lbl.config(text=folder, foreground='black')
-        names = [f"{d.dossier_id} ({len(d.files)} файл.)" for d in self.state.dossiers]
+
+        # Теперь в списке отображается и Банк, и Контракт
+        names = [f"{d.bank_name or '?'} / {d.contract_id} ({len(d.files)} файл.)"
+                 for d in self.state.dossiers]
         self.dossier_combo['values'] = names
+
         if names:
             self.dossier_combo.current(0)
-            self.on_dossier_change()
+            self.on_dossier_change()  # Вызовет отрисовку первой страницы
+
+        if errors:
+            messagebox.showwarning(
+                "Файлы без банка/контракта",
+                f"Пропущено {len(errors)} файлов.\n"
+                f"Первые 5:\n" + "\n".join(e['file'] for e in errors[:5])
+            )
 
     def on_dossier_change(self):
         i = self.dossier_combo.current()

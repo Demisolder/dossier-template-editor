@@ -15,6 +15,7 @@ import numpy as np
 import pytesseract
 from PIL import Image, ImageSequence
 import fitz  # PyMuPDF
+import time
 
 try:
     import pdfplumber
@@ -519,3 +520,61 @@ class UnifiedOCR:
                 return len(d)
         img = Image.open(path)
         return getattr(img, 'n_frames', 1)
+
+    def clean_old_cache(self, days=30):
+        """Удаляет .pkl файлы старше N дней."""
+        if not self.cache_dir or not os.path.isdir(self.cache_dir):
+            return
+        now = time.time()
+        cutoff = now - (days * 86400)
+        removed = 0
+        for f in os.listdir(self.cache_dir):
+            if not f.endswith('.pkl'):
+                continue
+            fp = os.path.join(self.cache_dir, f)
+            try:
+                if os.path.getmtime(fp) < cutoff:
+                    os.remove(fp)
+                    removed += 1
+            except OSError:
+                pass
+        if removed:
+            print(f"OCR Cache: удалено {removed} старых файлов (старше {days} дней).")
+
+    def clean_cache_by_size(self, max_size_gb=2.0):
+        """Удаляет самые старые файлы, если кэш превышает max_size_gb."""
+        if not self.cache_dir or not os.path.isdir(self.cache_dir):
+            return
+        max_size_bytes = max_size_gb * 1024 * 1024 * 1024
+        total_size = 0
+        files = []
+
+        for f in os.listdir(self.cache_dir):
+            fp = os.path.join(self.cache_dir, f)
+            if os.path.isfile(fp) and f.endswith('.pkl'):
+                try:
+                    size = os.path.getsize(fp)
+                    mtime = os.path.getmtime(fp)
+                    total_size += size
+                    files.append((fp, mtime, size))
+                except OSError:
+                    pass
+
+        if total_size <= max_size_bytes:
+            return
+
+        # Сортируем от старых к новым
+        files.sort(key=lambda x: x[1])
+        removed = 0
+        for fp, mtime, size in files:
+            if total_size <= max_size_bytes:
+                break
+            try:
+                os.remove(fp)
+                total_size -= size
+                removed += 1
+            except OSError:
+                pass
+
+        if removed:
+            print(f"OCR Cache: превышен лимит {max_size_gb}ГБ. Удалено {removed} файлов.")

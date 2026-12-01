@@ -25,22 +25,8 @@
         "use_exclude_end": false,
         "parent_variable": null,
         "line_mode": "До конца абзаца",
-        "regions": [
-          {
-            "page": 1,
-            "x0": 0.043866774979691305,
-            "y0": 0.2645198389879241,
-            "x1": 0.5182186234817814,
-            "y1": 0.30758226037195996,
-            "weight": 100,
-            "strict": false,
-            "label": ""
-          }
-        ],
-        "use_region_only": true,
         "scope": "whole",
-        "doc_type_name": "Анкета-заявление",
-        "use_phrases_in_region": false
+        "doc_type_name": "Анкета-заявление"
       }
     ],
     "Мобильный телефон": [
@@ -59,22 +45,8 @@
         "use_exclude_end": false,
         "parent_variable": null,
         "line_mode": "До конца абзаца",
-        "regions": [
-          {
-            "page": 5,
-            "x0": 0.48589846897663175,
-            "y0": 0.6470923603192702,
-            "x1": 0.6277195809830781,
-            "y1": 0.6733181299885975,
-            "weight": 100,
-            "strict": false,
-            "label": ""
-          }
-        ],
-        "use_region_only": true,
-        "scope": "region",
-        "doc_type_name": "анкета-заявление",
-        "use_phrases_in_region": true
+        "scope": "document",
+        "doc_type_name": "анкета-заявление"
       }
     ],
     "почта": [
@@ -93,22 +65,8 @@
         "use_exclude_end": false,
         "parent_variable": null,
         "line_mode": "До конца абзаца",
-        "regions": [
-          {
-            "page": 1,
-            "x0": 0.4882903981264637,
-            "y0": 0.6738410596026491,
-            "x1": 0.7072599531615925,
-            "y1": 0.7011589403973509,
-            "weight": 100,
-            "strict": false,
-            "label": ""
-          }
-        ],
-        "use_region_only": true,
-        "scope": "document_region",
-        "doc_type_name": "Анкета-заявление",
-        "use_phrases_in_region": true
+        "scope": "document",
+        "doc_type_name": "Анкета-заявление"
       }
     ],
     "контактная информация": [
@@ -127,22 +85,8 @@
         "use_exclude_end": false,
         "parent_variable": null,
         "line_mode": "До конца абзаца",
-        "regions": [
-          {
-            "page": 5,
-            "x0": 0.055600322320709106,
-            "y0": 0.6379703534777651,
-            "x1": 0.9226430298146656,
-            "y1": 0.7542759407069556,
-            "weight": 100,
-            "strict": false,
-            "label": ""
-          }
-        ],
-        "use_region_only": true,
-        "scope": "region",
-        "doc_type_name": "",
-        "use_phrases_in_region": true
+        "scope": "whole",
+        "doc_type_name": ""
       }
     ]
   },

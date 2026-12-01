@@ -6,5 +6,15 @@
   "variables": {},
   "doc_type_names": [
     "Анкета-заявление"
+  ],
+  "path_aliases": [
+    "втб"
+  ],
+  "contract_rules": [
+    {
+      "source": "filename",
+      "pattern": ".*?(\\d+-\\d+-\\d+)",
+      "group": 1
+    }
   ]
 }
