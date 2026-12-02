@@ -60,7 +60,7 @@ class UnifiedOCR:
         easyocr_model_dir: Optional[str] = None,
         use_easyocr: bool = True,
         preprocess: bool = True,
-        remove_grid: bool = False,
+        remove_grid: bool = False,  # Удаление сетки /Для табличных документов лучше True
         grid_kernel: int = 0,         # 0 = авто по DPI
         cache_dir: Optional[str] = ".ocr_cache",
     ):
@@ -196,13 +196,60 @@ class UnifiedOCR:
             pass
         return None
 
-    def _render_pdf(self, path: str) -> List[Image.Image]:
-        images = []
-        with fitz.open(path) as doc:
-            for page in doc:
-                pix = page.get_pixmap(dpi=self.dpi)
-                images.append(Image.frombytes("RGB", [pix.width, pix.height], pix.samples))
-        return images
+    # def _render_pdf(self, path: str) -> List[Image.Image]:
+    #     images = []
+    #     with fitz.open(path) as doc:
+    #         for page in doc:
+    #             pix = page.get_pixmap(dpi=self.dpi)
+    #             images.append(Image.frombytes("RGB", [pix.width, pix.height], pix.samples))
+    #     return images
+
+    def _render(self, lines: List[OCRLine], page_width: float = None) -> str:
+        """
+        Собирает текст с учётом возможной двухколоночной вёрстки.
+        Сначала идёт весь левый столбец, потом правый.
+        """
+        if not lines:
+            return ""
+
+        columns = self._detect_columns(lines, page_width)
+
+        # Если один столбец — старое поведение (с отступами)
+        if len(columns) == 1:
+            return self._render_single_column(columns[0])
+
+        # Два (или больше) столбца
+        parts = []
+        for i, col_lines in enumerate(columns):
+            if i > 0:
+                parts.append("\n\n--- Столбец {} ---\n".format(i + 1))
+            parts.append(self._render_single_column(col_lines))
+
+        return "\n".join(parts)
+
+    def _render_single_column(self, lines: List[OCRLine]) -> str:
+        """Обычный рендер одного столбца с сохранением отступов."""
+        if not lines:
+            return ""
+
+        min_x = min(l.x for l in lines)
+        heights = sorted(l.h for l in lines)
+        median_h = heights[len(heights) // 2] if heights else 20
+        char_w = max(median_h * 0.45, 1.0)
+
+        out = []
+        prev_y = None
+
+        for l in lines:
+            # Пустая строка при большом вертикальном разрыве
+            if prev_y is not None and (l.y - prev_y) > median_h * 1.7:
+                out.append("")
+
+            indent = min(int(round((l.x - min_x) / char_w)), 50)
+            out.append(" " * indent + l.text)
+            prev_y = l.y
+
+        return "\n".join(out)
 
     def _load_images(self, path: str) -> List[Image.Image]:
         pages = []
@@ -240,7 +287,7 @@ class UnifiedOCR:
             except Exception as e:
                 warnings.append(f"EasyOCR: {e}")
 
-        return OCRPage(page_num, "Tesseract", self._render(tess_lines),
+        return OCRPage(page_num, "Tesseract", self._render(tess_lines,float(w)),
                        tess_lines, tess_conf, warnings, float(w), float(h))
 
     # ---------- preprocessing ----------
@@ -262,19 +309,40 @@ class UnifiedOCR:
         except Exception:
             pass
 
-        # 2. Удаление сетки (опционально)
+        # 2. Удаление сетки таблиц (улучшенная версия)
         if self.remove_grid:
             try:
-                bw = cv2.adaptiveThreshold(gray, 255, cv2.ADAPTIVE_THRESH_MEAN_C,
-                                           cv2.THRESH_BINARY_INV, 31, 15)
-                k = self.grid_kernel
-                h_k = cv2.getStructuringElement(cv2.MORPH_RECT, (k, 1))
-                v_k = cv2.getStructuringElement(cv2.MORPH_RECT, (1, k))
-                grid = cv2.bitwise_or(
-                    cv2.morphologyEx(bw, cv2.MORPH_OPEN, h_k),
-                    cv2.morphologyEx(bw, cv2.MORPH_OPEN, v_k),
+                # Инвертируем, чтобы линии были белыми
+                bw = cv2.adaptiveThreshold(
+                    gray, 255,
+                    cv2.ADAPTIVE_THRESH_MEAN_C,
+                    cv2.THRESH_BINARY_INV,
+                    31, 12
                 )
-                gray = cv2.bitwise_not(cv2.subtract(bw, grid))
+
+                k = self.grid_kernel
+
+                # Горизонтальные линии
+                horizontal_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (k, 1))
+                detected_horizontal = cv2.morphologyEx(bw, cv2.MORPH_OPEN, horizontal_kernel, iterations=1)
+
+                # Вертикальные линии
+                vertical_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (1, k))
+                detected_vertical = cv2.morphologyEx(bw, cv2.MORPH_OPEN, vertical_kernel, iterations=1)
+
+                # Объединяем линии
+                grid_mask = cv2.bitwise_or(detected_horizontal, detected_vertical)
+
+                # Немного расширяем маску, чтобы лучше закрыть толстые линии
+                grid_mask = cv2.dilate(grid_mask, cv2.getStructuringElement(cv2.MORPH_RECT, (2, 2)), iterations=1)
+
+                # Убираем линии из изображения
+                bw_clean = cv2.subtract(bw, grid_mask)
+
+                # Возвращаем обратно в обычный вид (чёрный текст на белом)
+                gray = cv2.bitwise_not(bw_clean)
+
+                warnings.append("grid removed (enhanced)")
             except Exception as e:
                 warnings.append(f"grid: {e}")
 
@@ -578,3 +646,54 @@ class UnifiedOCR:
 
         if removed:
             print(f"OCR Cache: превышен лимит {max_size_gb}ГБ. Удалено {removed} файлов.")
+
+    def _detect_columns(self, lines: List[OCRLine], page_width: float = None) -> List[List[OCRLine]]:
+        """
+        Пытается разделить строки на столбцы по координате x.
+        Возвращает список столбцов (каждый столбец — список строк, отсортированных по y).
+        Если столбцов не найдено — возвращает один столбец со всеми строками.
+        """
+        if not lines:
+            return []
+
+        # Собираем левые границы строк
+        xs = np.array([l.x for l in lines])
+
+        # Если страница узкая или строк мало — считаем, что один столбец
+        if len(lines) < 8:
+            return [sorted(lines, key=lambda l: l.y)]
+
+        # Простая кластеризация: ищем большой разрыв по x
+        sorted_x = np.sort(xs)
+        gaps = np.diff(sorted_x)
+
+        # Ищем самый большой разрыв (потенциальная граница между столбцами)
+        if len(gaps) == 0:
+            return [sorted(lines, key=lambda l: l.y)]
+
+        max_gap_idx = np.argmax(gaps)
+        max_gap = gaps[max_gap_idx]
+
+        # Порог: разрыв должен быть заметным (примерно 12–18% ширины страницы)
+        page_w = page_width or (max(xs) - min(xs) + 100)
+        gap_threshold = page_w * 0.13
+
+        if max_gap < gap_threshold:
+            # Нет явного разделения на столбцы
+            return [sorted(lines, key=lambda l: l.y)]
+
+        # Граница между столбцами
+        split_x = sorted_x[max_gap_idx] + max_gap / 2
+
+        left = [l for l in lines if l.x < split_x]
+        right = [l for l in lines if l.x >= split_x]
+
+        # Если один из столбцов почти пустой — считаем, что это один столбец
+        if len(left) < 3 or len(right) < 3:
+            return [sorted(lines, key=lambda l: l.y)]
+
+        # Сортируем каждый столбец сверху вниз
+        left = sorted(left, key=lambda l: l.y)
+        right = sorted(right, key=lambda l: l.y)
+
+        return [left, right]

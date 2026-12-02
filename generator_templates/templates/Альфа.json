@@ -4,7 +4,7 @@
   "version": "1.0",
   "variable_order": [],
   "variables": {},
-  "doc_type_names": [],
+  "doc_type_names": ["заявка","Альфа Банк - заявка", "Альфа"],
   "path_aliases": [
     "альфа"
   ],

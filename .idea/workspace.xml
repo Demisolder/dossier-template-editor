@@ -5,34 +5,19 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="b1237dd8-8ec0-4049-8fd6-c72c65b3df49" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/generator_templates/cli.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/generator_templates/report/xlsx_writer.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/generator_templates/scanning/batch_runner.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/generator_templates/scanning/path_parser.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/generator_templates/ui/tabs/paths_tab.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/mvp/core/__init__.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/mvp/core/orchestrator.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/mvp/doc_scaners/__init__.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/mvp/doc_scaners/read_doc.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/mvp/doc_scaners/scan_path.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/mvp/main.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/mvp/text_scaners/__init__.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/mvp/text_scaners/config.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/mvp/text_scaners/read_text.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/core/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/core/__init__.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/core/bank_template.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/core/bank_template.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/core/dossier.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/core/dossier.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/core/search_pattern.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/core/search_pattern.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/doc_types/Анкета-заявление.json" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/doc_types/Анкета-заявление.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/generator_templates/ocr/ocr_unified.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/ocr/ocr_unified.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/scanning/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/scanning/__init__.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/scanning/dossier_scanner.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/scanning/dossier_scanner.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/search/dispatcher.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/search/dispatcher.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/search/field_extractors.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/search/field_extractors.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/search/locator.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/search/locator.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/search/region_search.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/structure.txt" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/structure.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/templates/ВТБ.json" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/templates/ВТБ.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/ui/editor_state.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/ui/editor_state.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/ui/region_canvas.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/ui/tabs/bank_tab.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/ui/tabs/bank_tab.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/ui/tabs/batch_tab.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/ui/tabs/batch_tab.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/ui/tabs/test_tab.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/ui/tabs/test_tab.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/ui/tabs/variables_tab.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/ui/tabs/variables_tab.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/ui/template_editor.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/ui/template_editor.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/generator_templates/ui/widgets.py" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/ui/widgets.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/generator_templates/templates/Альфа.json" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/templates/Альфа.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/generator_templates/templates/втб 2.json" beforeDir="false" afterPath="$PROJECT_DIR$/generator_templates/templates/втб 2.json" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -49,18 +34,18 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="GitHubPullRequestSearchHistory"><![CDATA[{
-  "lastFilter": {
-    "state": "OPEN",
-    "assignee": "Demisolder"
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;Demisolder&quot;
   }
-}]]></component>
-  <component name="GithubPullRequestsUISettings"><![CDATA[{
-  "selectedUrlAndAccountId": {
-    "url": "https://github.com/Demisolder/dossier-template-editor.git",
-    "accountId": "e3f3e7b9-ab6e-466d-bc9c-a956e8c4609e"
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/Demisolder/dossier-template-editor.git&quot;,
+    &quot;accountId&quot;: &quot;e3f3e7b9-ab6e-466d-bc9c-a956e8c4609e&quot;
   }
-}]]></component>
+}</component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 1
 }</component>
@@ -72,22 +57,24 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Python.1.executor": "Run",
-    "Python.__init__.executor": "Run",
-    "Python.classGUI.executor": "Run",
-    "Python.main (1).executor": "Run",
-    "Python.main.executor": "Run",
-    "Python.run_ocr.executor": "Run",
-    "Python.scan_contacts v 1.1.executor": "Run",
-    "Python.scan_to_text.executor": "Run",
-    "Python.template_editor.executor": "Run",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "git-widget-placeholder": "master",
-    "last_opened_file_path": "C:/Users/a_ulanov/PycharmProjects/ocr_project/scan_text_in_folder"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Python.1.executor&quot;: &quot;Run&quot;,
+    &quot;Python.__init__.executor&quot;: &quot;Run&quot;,
+    &quot;Python.classGUI.executor&quot;: &quot;Run&quot;,
+    &quot;Python.main (1).executor&quot;: &quot;Run&quot;,
+    &quot;Python.main (2).executor&quot;: &quot;Run&quot;,
+    &quot;Python.main.executor&quot;: &quot;Run&quot;,
+    &quot;Python.run_ocr.executor&quot;: &quot;Run&quot;,
+    &quot;Python.scan_contacts v 1.1.executor&quot;: &quot;Run&quot;,
+    &quot;Python.scan_path.executor&quot;: &quot;Run&quot;,
+    &quot;Python.scan_to_text.executor&quot;: &quot;Run&quot;,
+    &quot;Python.template_editor.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/a_ulanov/PycharmProjects/ocr_project/scan_text_in_folder&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="C:\Users\a_ulanov\PycharmProjects\ocr_project\scan_text_in_folder" />
@@ -143,7 +130,7 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
-    <configuration name="main" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+    <configuration name="main (2)" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="ocr_project" />
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
@@ -152,11 +139,11 @@
         <env name="PYTHONUNBUFFERED" value="1" />
       </envs>
       <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/Новая папка" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/mvp" />
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/Новая папка/main.py" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/mvp/main.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
       <option name="EMULATE_TERMINAL" value="false" />
@@ -165,7 +152,7 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
-    <configuration name="scan_and_view" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+    <configuration name="scan_path" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="ocr_project" />
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
@@ -174,11 +161,11 @@
         <env name="PYTHONUNBUFFERED" value="1" />
       </envs>
       <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/scan_text_in_folder" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/mvp/doc_scaners" />
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
-      <option name="SCRIPT_NAME" value="C:\Users\a_ulanov\PycharmProjects\ocr_project\scan_and_view.py" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/mvp/doc_scaners/scan_path.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
       <option name="EMULATE_TERMINAL" value="false" />
@@ -212,10 +199,10 @@
     <recent_temporary>
       <list>
         <item itemvalue="Python.main (1)" />
+        <item itemvalue="Python.main (2)" />
+        <item itemvalue="Python.scan_path" />
         <item itemvalue="Python.__init__" />
         <item itemvalue="Python.template_editor" />
-        <item itemvalue="Python.main" />
-        <item itemvalue="Python.scan_and_view" />
       </list>
     </recent_temporary>
   </component>
@@ -255,6 +242,36 @@
           <url>file://$PROJECT_DIR$/generator_templates/ui/tabs/test_tab.py</url>
           <line>400</line>
           <option name="timeStamp" value="10" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/generator_templates/ui/editor_state.py</url>
+          <line>262</line>
+          <option name="timeStamp" value="17" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/generator_templates/ui/tabs/test_tab.py</url>
+          <line>390</line>
+          <option name="timeStamp" value="18" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/generator_templates/ui/editor_state.py</url>
+          <line>176</line>
+          <option name="timeStamp" value="19" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/mvp/text_scaners/read_text.py</url>
+          <line>78</line>
+          <option name="timeStamp" value="28" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/mvp/doc_scaners/read_doc.py</url>
+          <line>45</line>
+          <option name="timeStamp" value="30" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/mvp/core/orchestrator.py</url>
+          <line>21</line>
+          <option name="timeStamp" value="31" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>
